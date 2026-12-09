@@ -24,14 +24,16 @@ Make one take, send the link, and wait for a yes before captions.
 
 ## Captions
 
-`transcribe` the approved take for word timestamps, then:
+`transcribe` the approved take (`prompt`: the names and terms in it, so they are spelled right) and keep the answer's
+`id`: `edit_video` takes it as `captions: { "transcription_id": "<id>" }` (kept 48 hours), so nobody copies word
+timings by hand. `words: true` also returns every word's start and end, for an editor of your own. Then:
 - one sentence on screen at a time, at most two lines; it appears with its first word and stays until the next;
 - names spelled right (fix "Seed dance" → "Seedance");
 - large (about 72 px on a 1080×1920 frame), white with a dark outline, uppercase reads well;
 - above the bottom fifth of the frame, where the app's buttons and caption sit;
 - **one text layer at a time:** a caption steps aside while a name card or a stamp is on screen.
 
-An SRT is enough for `edit_video` and for most editors:
+For an editor of your own, an SRT is enough:
 
 ```text
 1

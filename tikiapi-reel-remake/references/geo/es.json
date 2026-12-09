@@ -1,0 +1,40 @@
+{
+ "code": "es",
+ "name": "Spain",
+ "text_language": "Spanish (Spain)",
+ "speech": "Castilian Spanish",
+ "money": "prices in euros with a comma, like 4,99 €",
+ "markers": {
+  "any_indoor": [
+   "a European round-pin socket",
+   "a tiled floor",
+   "a window with a roller blind (persiana)"
+  ],
+  "living_room": [
+   "a balcony door onto a street of apartment blocks with laundry on the balconies"
+  ],
+  "kitchen": [
+   "a bottle of olive oil and a Mercadona bag on the counter"
+  ],
+  "street": [
+   "a yellow Correos mailbox",
+   "SEAT cars",
+   "apartment blocks with balconies and roller blinds"
+  ],
+  "store": [
+   "a Mercadona aisle",
+   "prices in euros with a comma"
+  ]
+ },
+ "brands": [
+  "Mercadona",
+  "SEAT",
+  "Mahou",
+  "Cola Cao"
+ ],
+ "tells": [
+  "American outlets",
+  "pickup trucks",
+  "prices in dollars"
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "code": "fr",
+ "name": "France",
+ "text_language": "French",
+ "speech": "French",
+ "money": "prices in euros with a comma, like 4,99 €",
+ "markers": {
+  "any_indoor": [
+   "a white French socket with an earth pin",
+   "tall windows with wooden shutters",
+   "a herringbone parquet floor"
+  ],
+  "living_room": [
+   "a window onto Haussmann buildings with wrought-iron balconies",
+   "a marble fireplace"
+  ],
+  "kitchen": [
+   "a baguette and a bottle of wine on the table",
+   "a Monoprix bag"
+  ],
+  "street": [
+   "a yellow La Poste mailbox",
+   "Renault, Peugeot and Citroën cars",
+   "a boulangerie shop front",
+   "Haussmann buildings"
+  ],
+  "store": [
+   "a Monoprix or Carrefour aisle",
+   "prices in euros with a comma"
+  ]
+ },
+ "brands": [
+  "Monoprix",
+  "Carrefour",
+  "Renault",
+  "Peugeot",
+  "Danone"
+ ],
+ "tells": [
+  "American outlets",
+  "pickup trucks",
+  "prices in dollars"
+ ]
+}

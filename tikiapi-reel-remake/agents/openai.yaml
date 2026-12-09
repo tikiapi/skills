@@ -1,0 +1,4 @@
+interface:
+  display_name: "TikiAPI Reel Remake"
+  short_description: "A viral reel remade for US or any country's traffic: your character, a local place, the same motion"
+  default_prompt: "Use $tikiapi-reel-remake to remake this viral reel for US viewers with my character."

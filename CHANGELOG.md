@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 (2026-12-10)
+
+New skill:
+- `tikiapi-reel-remake`: a viral Reel, TikTok or Short remade for US traffic or any country's, in one Seedance order:
+  your character, the original clothes in another colour, a new place that reads as the target country in every frame
+  (the US by default, any country), and the original's motion, timing, joke and sound 1:1, checked side by side with
+  a motion-sync score. `AGENT_GUIDE.md` takes a new user from sign-up and the key to a finished remake. Scripts: `reel_prep.py` (timed contact sheets, sound, loudness, cuts), `erase_text.py` (finds and
+  erases burned-in text in any language), `place.py` (a fresh local room from the first frame, with 6–10 country
+  traces; a log keeps styles, teams and props from repeating), `remake.py` (one `plan.json` → prompt, free dry run
+  with the price, order that never repeats, finish with the text translated and restyled, check), `overlay_text.py`.
+  Geo profiles for US, GB, DE, FR, ES, MX, BR.
+
 ## 0.2.0 (2026-11-16)
 
 New skills:

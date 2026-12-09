@@ -13,8 +13,12 @@ The MCP server and the REST API run the same code: the same checks, the same pri
 | `upload_media` | `POST /v1/uploads` | A local file as a 48-hour link and id: base64, a signed PUT (`mode: "prepare"`), or a public link |
 | `get_account` | `GET /v1/account` | Balance and the top-up link |
 | `create_character`, `list_characters` | | A saved person, reused by `character_id` in `generate` |
-| `speak`, `transcribe` | | Voice-over from text; speech to text with word timestamps |
-| `edit_video` | | `reframe` a clip, or `assemble` clips, a sound track and burned subtitles at -14 LUFS |
+| `speak`, `transcribe` | `POST /v1/audio/speech`, `POST /v1/audio/transcriptions` | Voice-over from text; speech to text, with an `id` that captions take |
+| `edit_video`, `get_edit` | `POST /v1/edits`, `GET /v1/edits/{id}` | `reframe` a clip, or `assemble` clips, a sound track and burned subtitles (`captions: { "transcription_id" }`) at -14 LUFS; the answer shows a sheet of the cut's frames |
+
+The same request again within 10 minutes (`generate`, `edit_video`, `speak`, `transcribe`) is the same order or call,
+charged once, and its answer says `"repeated": true`; `run_again: true` makes another on purpose. `list_models` leaves
+text (chat) models out unless `kind` is `text`: they run over REST only.
 
 Check each tool's own fields in its schema: the tools above the line are stable, the ones below are newer.
 

@@ -98,6 +98,7 @@ Errors and fixes: [troubleshooting](references/troubleshooting.md).
 - `tikiapi-location`: the same place across every angle and first frame.
 - `tikiapi-director`: a scene into a shot breakdown and a block-by-block Seedance prompt.
 - `tikiapi-motion-transfer`: a reference video's movement or camera on your character.
+- `tikiapi-reel-remake`: a proven reel remade with your character in a local place, in one order.
 - `tikiapi-story-bible`: a whole world kept consistent across a series.
 - `tikiapi-ad-video`: a whole ad, script to final cut. `tikiapi-launch-video`: a project or website as a launch video.
 - `tikiapi-look`: a colour look measured and matched.

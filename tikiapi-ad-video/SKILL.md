@@ -77,7 +77,7 @@ One at a time, each shown before the next. The full method, adapted from the See
 
 [voice-and-captions](references/voice-and-captions.md). `speak` with the narrator lines and a voice direction (who
 speaks, one emotion cue per line), at natural pace; spell names for the voice only. Then `transcribe` the approved
-take for word timestamps; the captions are built from them, one sentence at a time.
+take and keep its `id`: `edit_video` builds the captions from it (`captions: { "transcription_id": "<id>" }`).
 
 ## 8. Edit
 

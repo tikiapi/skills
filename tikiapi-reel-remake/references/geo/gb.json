@@ -1,0 +1,57 @@
+{
+ "code": "gb",
+ "name": "United Kingdom",
+ "text_language": "British English",
+ "speech": "British English",
+ "money": "prices in pounds, like £4.99",
+ "markers": {
+  "any_indoor": [
+   "a white British three-pin socket with a switch (type G) on the wall",
+   "a white radiator under the window",
+   "a sash or white uPVC window"
+  ],
+  "living_room": [
+   "a window onto a row of red-brick terraced houses",
+   "a fireplace with a mantelpiece",
+   "a cup of tea on a coaster"
+  ],
+  "kitchen": [
+   "an electric kettle and a box of PG Tips",
+   "a washing machine under the kitchen counter",
+   "a Tesco carrier bag"
+  ],
+  "bedroom": [
+   "a radiator under a sash window",
+   "a view of chimney pots on terraced roofs"
+  ],
+  "backyard": [
+   "a small garden with a wooden fence and a shed",
+   "red-brick terraced houses behind"
+  ],
+  "street": [
+   "a red pillar post box",
+   "a red double-decker bus",
+   "a black cab",
+   "yellow rear and white front number plates",
+   "red-brick terraced houses"
+  ],
+  "store": [
+   "a Tesco or Sainsbury's aisle",
+   "prices in pounds"
+  ]
+ },
+ "brands": [
+  "Tesco",
+  "Sainsbury's",
+  "Greggs",
+  "PG Tips",
+  "Cadbury",
+  "Walkers"
+ ],
+ "tells": [
+  "American two-slot outlets",
+  "pickup trucks",
+  "prices in dollars",
+  "cars driving on the right"
+ ]
+}

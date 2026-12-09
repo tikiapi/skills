@@ -1,0 +1,47 @@
+{
+ "code": "de",
+ "name": "Germany",
+ "text_language": "German",
+ "speech": "German",
+ "money": "prices in euros with a comma, like 4,99 €",
+ "markers": {
+  "any_indoor": [
+   "a white German Schuko socket (round and recessed, with side earth clips)",
+   "a tilt-and-turn window with a roller shutter box above it",
+   "a white radiator with a thermostatic valve"
+  ],
+  "living_room": [
+   "a window onto a street of white rendered apartment buildings with balconies",
+   "light wooden IKEA-style furniture"
+  ],
+  "kitchen": [
+   "a built-in fitted kitchen with a ceramic hob",
+   "a crate of glass bottles of mineral water",
+   "an Aldi or Lidl bag"
+  ],
+  "street": [
+   "a yellow Deutsche Post mailbox",
+   "Volkswagen, BMW and Mercedes cars",
+   "white number plates with the blue EU strip",
+   "a bakery (Bäckerei) shop front"
+  ],
+  "store": [
+   "an Aldi, Lidl or dm aisle",
+   "prices in euros with a comma"
+  ]
+ },
+ "brands": [
+  "Aldi",
+  "Lidl",
+  "dm",
+  "Haribo",
+  "Volkswagen",
+  "Mercedes"
+ ],
+ "tells": [
+  "American outlets",
+  "blinds instead of roller shutters",
+  "pickup trucks",
+  "prices in dollars"
+ ]
+}

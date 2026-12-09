@@ -1,0 +1,368 @@
+{
+ "code": "us",
+ "name": "United States",
+ "text_language": "American English",
+ "speech": "American English",
+ "money": "prices in US dollars with cents, like $4.99",
+ "markers": {
+  "any_indoor": [
+   "a white American duplex power outlet (two vertical slots and a round ground hole) and a white rocker light switch on the wall",
+   "white horizontal blinds on the window",
+   "a framed rustic American flag on the wall",
+   "a round wall thermostat",
+   "a ceiling fan"
+  ],
+  "living_room": [
+   "a window onto an American suburban street with a white clapboard house, a black curbside mailbox on a post and a red Ford pickup truck in the driveway",
+   "a small American flag in a mason jar on a shelf",
+   "a sectional sofa with throw pillows"
+  ],
+  "bedroom": [
+   "an upholstered headboard and a patchwork quilt",
+   "a ceiling fan with a light",
+   "a window with white blinds onto a suburban front yard and a pickup truck"
+  ],
+  "kitchen": [
+   "a top-freezer refrigerator covered with magnets and kids' drawings",
+   "a gas range with a microwave mounted above it",
+   "a double sink under a window",
+   "a box of Cheerios and a Coca-Cola can on the counter"
+  ],
+  "bathroom": [
+   "a bathtub with a shower curtain on a rod",
+   "a white American outlet with a GFCI test button by the sink"
+  ],
+  "backyard": [
+   "a white vinyl or wooden privacy fence",
+   "an American flag on a pole",
+   "a Weber kettle grill",
+   "a green lawn and a red pickup truck in the driveway"
+  ],
+  "pool": [
+   "light travertine pavers around a turquoise pool",
+   "a screened pool cage (Florida)",
+   "palm trees",
+   "a white vinyl fence with an American flag"
+  ],
+  "street": [
+   "a black curbside mailbox on a post",
+   "houses with vinyl siding, porches and driveways",
+   "a red fire hydrant",
+   "a yellow school bus",
+   "pickup trucks with US licence plates",
+   "overhead power lines on wooden poles"
+  ],
+  "car": [
+   "the interior of a Ford F-150 pickup",
+   "a US licence plate on the car ahead",
+   "a Starbucks cup in the cup holder"
+  ],
+  "office": [
+   "a cubicle with a US-style power strip",
+   "a Stanley tumbler on the desk",
+   "an American flag on a desk stand"
+  ],
+  "gym": [
+   "a Planet Fitness style purple and yellow gym",
+   "a Stanley tumbler on the floor",
+   "US-style outlets on the wall"
+  ],
+  "store": [
+   "a Target or Walmart aisle",
+   "price tags in dollars and cents",
+   "American brands on the shelves"
+  ]
+ },
+ "brands": [
+  "Coca-Cola",
+  "Lay's",
+  "Cheerios",
+  "Starbucks",
+  "Stanley",
+  "Target",
+  "Walmart",
+  "Costco",
+  "Ford",
+  "Chevrolet"
+ ],
+ "tells": [
+  "European round-pin sockets",
+  "roller shutters on windows",
+  "radiators under windows",
+  "Cyrillic, German or other non-English signs",
+  "European licence plates with a blue EU strip",
+  "prices in euros, pounds or roubles",
+  "small European cars"
+ ],
+ "quiet_markers": [
+  "a white American duplex power outlet (two vertical slots and a round ground hole) and a white rocker light switch on the wall",
+  "a round white Honeywell thermostat on the wall",
+  "a ceiling fan",
+  "an Amazon delivery box by the door",
+  "a Target bag",
+  "a Costco pack of Kirkland water bottles"
+ ],
+ "flag": {
+  "rule": "prefer a local sports team's item over the national flag; a national flag at most one place in five, never twice in a row",
+  "options": [
+   "a framed rustic wooden American flag",
+   "a small American flag in a mason jar",
+   "an American flag on a pole by the porch",
+   "a folded flag in a triangle display case on a shelf"
+  ]
+ },
+ "styles": {
+  "florida": {
+   "room": "a bright Florida home: warm white walls, light tile floor, coastal decor",
+   "wall": [
+    "a framed coastal print of a brown pelican",
+    "white plantation shutters",
+    "a rattan mirror",
+    "a seashell wreath"
+   ],
+   "views": [
+    "a palm tree and a cream stucco house with a terracotta roof and a white Jeep in the driveway",
+    "a screened pool cage and a turquoise pool",
+    "a canal with a small boat and palm trees"
+   ],
+   "props": [
+    "a Publix bag",
+    "a can of LaCroix",
+    "flip-flops by the sofa"
+   ],
+   "teams": [
+    "Miami Dolphins",
+    "Tampa Bay Buccaneers",
+    "Florida Gators",
+    "Miami Heat"
+   ]
+  },
+  "midwest_farmhouse": {
+   "room": "a Midwest farmhouse living room: white shiplap walls, wide-plank wood floor, plaid and galvanized metal decor",
+   "wall": [
+    "a sliding barn door",
+    "a galvanized metal wall clock",
+    "a wooden ladder with a plaid blanket",
+    "a framed vintage John Deere tractor print"
+   ],
+   "views": [
+    "a red barn and a cornfield under a big sky",
+    "a gravel driveway with a green John Deere tractor",
+    "a white picket fence and a tire swing on an oak tree"
+   ],
+   "props": [
+    "a mason jar of sweet tea",
+    "a Folgers coffee can",
+    "a Carhartt jacket on a hook"
+   ],
+   "teams": [
+    "Green Bay Packers",
+    "Chicago Cubs",
+    "Iowa Hawkeyes",
+    "Kansas City Chiefs"
+   ]
+  },
+  "texas_ranch": {
+   "room": "a Texas ranch-style home: stone fireplace, leather and cowhide, warm wood beams",
+   "wall": [
+    "a longhorn skull mount above the fireplace",
+    "a cowhide rug",
+    "a wrought-iron Texas star",
+    "a pair of cowboy boots by the wall"
+   ],
+   "views": [
+    "a dusty driveway with a white Chevrolet Silverado and mesquite trees",
+    "a barbed-wire fence and cattle in a dry pasture",
+    "a brick ranch house with a basketball hoop over the garage"
+   ],
+   "props": [
+    "a Whataburger cup",
+    "a Yeti tumbler",
+    "a Dr Pepper can"
+   ],
+   "teams": [
+    "Dallas Cowboys",
+    "Houston Astros",
+    "Texas Longhorns",
+    "Texas A&M Aggies"
+   ]
+  },
+  "nyc_apartment": {
+   "room": "a small New York City apartment: exposed brick wall, old radiator painted white, hardwood floor",
+   "wall": [
+    "a framed vintage subway map",
+    "a fire escape visible through the window",
+    "a bodega coffee cup on the sill"
+   ],
+   "views": [
+    "brownstones and a yellow taxi on the street below",
+    "a water tower on the roof across the street",
+    "a fire escape and brick buildings"
+   ],
+   "props": [
+    "a Duane Reade bag",
+    "a takeout box from a deli",
+    "a MetroCard on the table"
+   ],
+   "teams": [
+    "New York Yankees",
+    "New York Knicks",
+    "New York Giants",
+    "New York Mets"
+   ]
+  },
+  "california_modern": {
+   "room": "a California modern home: big sliding glass doors, white walls, light oak, succulents",
+   "wall": [
+    "a large abstract canvas in sand tones",
+    "a potted bird of paradise plant",
+    "a surfboard leaning on the wall"
+   ],
+   "views": [
+    "a backyard with a pool, palm trees and hills",
+    "a stucco house across the street and a Tesla in the driveway",
+    "the Pacific ocean far away"
+   ],
+   "props": [
+    "a Trader Joe's bag",
+    "an iced coffee from Starbucks",
+    "a Stanley tumbler"
+   ],
+   "teams": [
+    "Los Angeles Dodgers",
+    "Los Angeles Lakers",
+    "San Francisco 49ers",
+    "Golden State Warriors"
+   ]
+  },
+  "southern_suburb": {
+   "room": "a Southern suburban home: crown molding, warm beige walls, traditional furniture",
+   "wall": [
+    "a framed family portrait in a gold frame",
+    "a wreath of magnolia leaves",
+    "a grandfather clock",
+    "a ceiling fan turning slowly"
+   ],
+   "views": [
+    "a brick colonial house with white columns and a magnolia tree",
+    "a front porch with rocking chairs",
+    "a lawn with a sprinkler and a minivan"
+   ],
+   "props": [
+    "a glass of sweet tea",
+    "a Chick-fil-A cup",
+    "a church bulletin on the side table"
+   ],
+   "teams": [
+    "Atlanta Braves",
+    "Alabama Crimson Tide",
+    "Georgia Bulldogs",
+    "Tennessee Volunteers"
+   ]
+  },
+  "mountain_cabin": {
+   "room": "a Colorado mountain cabin: log walls, a stone fireplace, flannel throws",
+   "wall": [
+    "a pair of wooden skis on the wall",
+    "an antler chandelier",
+    "a stack of firewood by the fireplace",
+    "a framed national park poster"
+   ],
+   "views": [
+    "pine trees and snowy peaks",
+    "a wooden deck with a hot tub and pines",
+    "a Subaru Outback with a ski rack in the snow"
+   ],
+   "props": [
+    "a Coors can",
+    "a thermos",
+    "hiking boots by the door"
+   ],
+   "teams": [
+    "Denver Broncos",
+    "Colorado Avalanche",
+    "Colorado Rockies"
+   ]
+  },
+  "new_england": {
+   "room": "a New England colonial home: white wainscoting, navy and white decor, wide-plank pine floor",
+   "wall": [
+    "a framed sailboat painting",
+    "a brass ship's clock",
+    "a navy and white striped throw"
+   ],
+   "views": [
+    "a white clapboard church steeple and maple trees in fall colors",
+    "a gray shingled Cape Cod house",
+    "a harbor with lobster boats"
+   ],
+   "props": [
+    "a Dunkin' coffee cup",
+    "a box of Cape Cod chips",
+    "an L.L.Bean tote"
+   ],
+   "teams": [
+    "Boston Red Sox",
+    "New England Patriots",
+    "Boston Celtics",
+    "Boston Bruins"
+   ]
+  },
+  "arizona_desert": {
+   "room": "an Arizona desert home: adobe-style walls in terracotta, saltillo tile floor, Southwestern rugs",
+   "wall": [
+    "a Navajo-pattern wool rug on the wall",
+    "a dried chili ristra",
+    "a potted saguaro-style cactus"
+   ],
+   "views": [
+    "saguaro cactuses and red rocks",
+    "a desert-landscaped yard with gravel and an ocotillo",
+    "a stucco house with a flat roof and a pickup"
+   ],
+   "props": [
+    "an AriZona iced tea can",
+    "a Circle K cup",
+    "sunglasses on the table"
+   ],
+   "teams": [
+    "Arizona Cardinals",
+    "Phoenix Suns",
+    "Arizona Diamondbacks"
+   ]
+  },
+  "pacific_northwest": {
+   "room": "a Pacific Northwest home: big windows, cedar wood, moss-green and grey tones",
+   "wall": [
+    "a framed print of Mount Rainier",
+    "a wood-burning stove",
+    "a basket of rain boots by the door"
+   ],
+   "views": [
+    "tall evergreens in the rain",
+    "a Seattle street with wet pavement",
+    "a lake with a wooden dock and fog"
+   ],
+   "props": [
+    "a Starbucks cup",
+    "a Patagonia fleece on the sofa",
+    "a REI bag"
+   ],
+   "teams": [
+    "Seattle Seahawks",
+    "Seattle Mariners",
+    "Oregon Ducks"
+   ]
+  }
+ },
+ "team_items": [
+  "a {team} team flag pinned to the wall",
+  "a framed {team} poster",
+  "a {team} pennant on the wall",
+  "a {team} throw blanket over the sofa",
+  "a {team} foam finger on a shelf",
+  "a {team} mug on the side table",
+  "a signed {team} jersey in a frame"
+ ],
+ "how_many": "6 to 10 traces per place: one or two team items, two or three from the style's wall list, one view if there is a window, two props with brands, plus the quiet markers"
+}

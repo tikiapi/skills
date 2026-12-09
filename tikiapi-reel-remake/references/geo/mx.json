@@ -1,0 +1,43 @@
+{
+ "code": "mx",
+ "name": "Mexico",
+ "text_language": "Mexican Spanish",
+ "speech": "Mexican Spanish",
+ "money": "prices in pesos with the $ sign, like $49.90",
+ "markers": {
+  "any_indoor": [
+   "a two-slot A/B outlet",
+   "brightly painted walls",
+   "talavera tiles"
+  ],
+  "living_room": [
+   "a window onto flat-roofed houses with black water tanks (tinacos) on the roofs"
+  ],
+  "kitchen": [
+   "a stack of tortillas in a cloth and a bottle of Valentina hot sauce",
+   "a garrafón water jug on a stand"
+  ],
+  "street": [
+   "an OXXO store front",
+   "Nissan and Volkswagen cars",
+   "brightly painted houses",
+   "a street taco stand"
+  ],
+  "store": [
+   "an OXXO counter",
+   "prices in pesos"
+  ]
+ },
+ "brands": [
+  "OXXO",
+  "Bimbo",
+  "Valentina",
+  "Jarritos",
+  "Corona"
+ ],
+ "tells": [
+  "European sockets",
+  "US flags",
+  "prices in euros"
+ ]
+}

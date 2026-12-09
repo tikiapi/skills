@@ -1,0 +1,39 @@
+{
+ "code": "br",
+ "name": "Brazil",
+ "text_language": "Brazilian Portuguese",
+ "speech": "Brazilian Portuguese",
+ "money": "prices in reais, like R$ 4,99",
+ "markers": {
+  "any_indoor": [
+   "a Brazilian type N socket (three round pins in a recessed hexagon)",
+   "a tiled floor",
+   "windows with grilles"
+  ],
+  "living_room": [
+   "a window onto apartment towers with balconies and palm trees"
+  ],
+  "kitchen": [
+   "a bag of pão de queijo and a can of Guaraná Antarctica"
+  ],
+  "street": [
+   "a padaria shop front",
+   "Fiat and Volkswagen Gol cars",
+   "houses with walls and gates with grilles"
+  ],
+  "store": [
+   "a supermarket aisle with prices in R$"
+  ]
+ },
+ "brands": [
+  "Guaraná Antarctica",
+  "Havaianas",
+  "Fiat",
+  "Natura"
+ ],
+ "tells": [
+  "American outlets",
+  "pickup trucks",
+  "prices in dollars"
+ ]
+}
