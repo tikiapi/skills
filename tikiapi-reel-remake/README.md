@@ -42,7 +42,8 @@ country.
 ## What you get
 
 - `final.mp4`: the remake at full size (1080×1920 for 9:16), the original sound, the text back on in your language.
-- `compare.mp4`: the original above, the remake below, to check the 1:1 at a glance.
+- `compare.mp4`: the original on the left and the remake on the right, playing together with the original sound:
+  the way to judge the 1:1.
 - A check report: identity, pose and motion, camera, clothes, mouth, place, text, and a motion-sync number per second.
 
 ## How it works
