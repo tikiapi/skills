@@ -55,7 +55,7 @@ No ffmpeg: macOS `brew install ffmpeg`, Windows `winget install Gyan.FFmpeg` (th
 
 ## 4. The skill
 
-Download https://tikiapi.com/skills/tikiapi-reel-remake.zip and unzip it into the agent's skills folder:
+Install it from GitHub, together with `tikiapi-character` (for the character card), into the agent's skills folder:
 
 | Agent | Folder |
 |---|---|
@@ -63,14 +63,26 @@ Download https://tikiapi.com/skills/tikiapi-reel-remake.zip and unzip it into th
 | Codex | `~/.codex/skills/` |
 | Cursor | `~/.cursor/skills/` |
 
+macOS and Linux (for Codex or Cursor, change the folder):
+
 ```bash
-mkdir -p ~/.claude/skills && cd ~/.claude/skills
-curl -sLO https://tikiapi.com/skills/tikiapi-reel-remake.zip && unzip -o tikiapi-reel-remake.zip && rm tikiapi-reel-remake.zip
+cd "$(mktemp -d)" && curl -sL https://github.com/tikiapi/skills/archive/refs/heads/main.zip -o s.zip && unzip -q s.zip \
+  && mkdir -p ~/.claude/skills && cp -r skills-main/tikiapi-reel-remake skills-main/tikiapi-character ~/.claude/skills/
 ```
 
+Windows (PowerShell):
+
+```powershell
+$t = New-Item -ItemType Directory -Force "$env:TEMP\tikiapi-skills"
+Invoke-WebRequest https://github.com/tikiapi/skills/archive/refs/heads/main.zip -OutFile "$t\s.zip" -UseBasicParsing
+Expand-Archive -Force "$t\s.zip" $t
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force "$t\skills-main\tikiapi-reel-remake","$t\skills-main\tikiapi-character" "$env:USERPROFILE\.claude\skills\"
+```
+
+Use these, not the ZIPs on tikiapi.com/mcp: those are built for uploading into claude.ai, where the scripts can't run.
 Then read `tikiapi-reel-remake/SKILL.md` from top to bottom, and its `references/` when a step points to them. The
-scripts are in `tikiapi-reel-remake/scripts/`; call them with the full path. For a character card, also install
-https://tikiapi.com/skills/tikiapi-character.zip the same way.
+scripts are in `tikiapi-reel-remake/scripts/`; call them with the full path.
 
 ## 5. What you need from the person
 
