@@ -1,6 +1,11 @@
 """The remake itself, from work/plan.json (format: references/plan-format.md).
 
     python remake.py prompt work/     the Seedance prompt built from the plan, printed
+    python remake.py card   work/     a character sheet (plan "card") cut into work/face.png and work/body.png, the two
+                                      pictures the order takes (plan "face", "body")
+    python remake.py grid   work/ --target source|face|body [--preset light|close|full] [--cols N --rows N --width PX]
+                                      a plain grid over a refused reference → work/<name>_grid.png|mp4 (plan "grid": true)
+    python remake.py lint   work/     the plan and its prompt checked for what makes a remake drift (free, no uploads)
     python remake.py dryrun work/     uploads, the exact order and its price; writes dryrun.json, dryrun.md, dryrun.jpg.
                                       Nothing is generated.
     python remake.py text   work/ --box x0,y0,x1,y1 --vlm MODEL [--dark] [--style label]
@@ -17,6 +22,7 @@
 Needs TIKIAPI_KEY, ffmpeg/ffprobe on PATH, and Python with Pillow.
 """
 import argparse
+import re
 import base64
 import hashlib
 import io
@@ -37,10 +43,10 @@ def load(work):
 
     def path(p):
         return p if (p is None or p.startswith("http") or os.path.isabs(p)) else os.path.join(base, p)
-    for k in ("source", "original", "sound", "card", "text"):
+    for k in ("source", "original", "sound", "voice", "card", "face", "body", "text"):
         if plan.get(k):
             plan[k] = path(plan[k])
-    for pl in plan.get("places", []):
+    for pl in plan.get("places") or []:
         pl["image"] = path(pl["image"])
     return plan
 
@@ -49,38 +55,99 @@ def fmt(t):
     return f"{t:g}"
 
 
+COUNTRY_ZH = {"us": "美国", "gb": "英国", "de": "德国", "fr": "法国", "es": "西班牙", "mx": "墨西哥", "br": "巴西"}
+
+
 def build_prompt(plan):
-    ch = plan["character"]
-    places = plan["places"]
-    who = plan.get("source_person", "the person")
-    he, his = {"he": ("he", "his"), "they": ("they", "their")}.get(ch.get("pronoun", "she"), ("she", "her"))
-    lines = [
-        f"Video 1 is the motion reference only: follow its camera, framing, {who}'s body movement, poses, gestures, head "
-        f"motion, lips and timing second by second. Take nothing else from video 1: not {who}'s face, hair, body, skin, "
-        f"tattoos, clothes, jewellery or accessories, not the place, not any text.",
-        f"Image 1 is {ch['name']}'s character card: one and the same person in several views; take {ch.get('take', 'the face, hair and figure')} "
-        f"from it" + (f", not {ch['not']}" if ch.get("not") else "") + ".",
-    ]
-    for i, pl in enumerate(places):
-        n = i + 2
-        span = "" if len(places) == 1 else f" for {fmt(pl['from'])}-{fmt(pl['to'])} s"
-        lines.append(f"Image {n} is the empty place{span}, seen from the camera of video 1.")
-    if plan.get("sound"):
-        lines.append(f"Audio 1 is the soundtrack: keep it exactly. The mouth does what {who}'s mouth does in video 1: it moves "
-                     f"with audio 1 only where {who} speaks or sings; music alone never makes it sing along.")
-    lines.append(f"{ch['name']} is {ch['who']}; {he} {'wear' if he == 'they' else 'wears'} {plan['outfit']}: the same cut, fit "
-                 f"and bare skin as {who}'s, nothing added over what is bare.")
-    for i, pl in enumerate(places):
-        n = i + 2
-        span = "" if len(places) == 1 else f"{fmt(pl['from'])}-{fmt(pl['to'])} s: "
-        lines.append(f"{span}The place is image {n}, exactly: {pl['summary']}; {pl['where']}.")
+    """The order as a video EDIT, in Chinese (Seedance picks the task by the prompt's words: 编辑 / 替换 keep this very
+    video and change what is named; "reference" wording re-shoots it loosely). Proven on the same reel, 2026-12-11:
+    motion sync 0.84 with the character's face, where the "motion reference only" prompt blended the face.
+    The plan's own words (source_person, look, recolour, places[].summary, moments) go in as written: write them in
+    Chinese. Nothing that stays the same is named: a garment named wrongly ("shorts" for a skirt) is drawn as named."""
+    ch = plan.get("character") or {}
+    who = plan.get("source_person") or "视频1中的人物"
+    country = plan.get("country") or COUNTRY_ZH.get(plan.get("geo", "us"), "美国")
+    places = plan.get("places") or []
+    mode = plan.get("place_mode") or ("picture" if places else "prompt")
+    look = f"、{ch['look']}都与图片1一致" if ch.get("look") else "都与图片1一致"
+    lines = ["编辑视频1。",
+             f"把{who}替换为图片1和图片2中的人物：面部严格使用图片1，脸型、五官、年龄、皱纹{look}；身材和体型使用图片2。"
+             f"这个人物穿{who}身上的同一套衣服，每一件的款式、长度和裸露的皮肤完全不变，只改颜色：{plan['recolour'].rstrip('。')}。"]
+    if mode == "picture":
+        parts = []
+        for n, pl in enumerate(places, start=3):
+            when = pl.get("when") or (f"{fmt(pl['from'])}-{fmt(pl['to'])}秒" if len(places) > 1 else "")
+            parts.append(f"{when}替换为图片{n}" if when else f"替换为图片{n}")
+        same = f"全程是同一个地方：{plan['place_summary'].rstrip('。')}。" if plan.get("place_summary") else ""
+        lines.append(f"把视频1的环境和窗外的景色替换为另一个地方：{'；'.join(parts)}。每个表面的位置、形状和大小不变。{same}")
+    else:
+        lines.append(
+            f"重新布置视频1的整个场景，让它看起来是在{country}的另一个地方拍的，不能让人认出是原来的地方。"
+            f"场景指画面中除了人物、人物的衣服和人物手里的东西以外的一切，分三层替换：\n"
+            f"近处：人物坐着、靠着、碰到的所有表面和物体（座椅、家具、墙面、地面、顶棚、门窗、内饰）都换成另一种款式、材质和颜色，"
+            f"是{country}常见的样式；每个表面的位置、形状和大小不变，人物和它们的接触关系不变。\n"
+            f"远处：窗外和人物身后的景色换成{country}的街道、住宅或自然风光。\n"
+            f"细节：在不挡住人物、不影响动作的位置，加上几件{country}日常生活里常见的小物件。")
+    others = plan.get("others", "keep")
+    keep = "视频1中的其他人保持不变。" if others == "keep" else (others.rstrip("。") + "。" if others else "")
+    lines.append(f"{keep}所有人的动作、表情、口型、手势，镜头运动、剪辑点和节奏都保持不变，与视频1逐秒一致。")
     for m in plan.get("moments", []):
-        lines.append(f"{fmt(m['from'])}-{fmt(m['to'])} s: {m['what']}")
-    lines.append(plan.get("look", "Real unedited phone video, natural light, natural colours, no text, no captions."))
-    locks = plan.get("locks") or (f"one person only, {ch['name']}'s face in every frame, no garment added, the same place "
-                                  f"from the first frame to the last")
-    lines.append(f"Locks: {locks}.")
+        lines.append(m if isinstance(m, str) else f"{fmt(m['from'])}-{fmt(m['to'])}秒：{m['what']}")
+    if plan.get("voice"):
+        lines.append("声音使用音频1，保持不变；口型跟随音频1。")
+    if plan.get("grid"):
+        lines.append("参考素材上的白色网格线只是遮挡标记：成片中没有任何网格线和叠加层，画面干净。")
+    lines.append(plan.get("look_line") or "真实手机实拍质感，自然光，画面中没有字幕和文字。")
     return "\n".join(lines)
+
+
+def lint(plan, prompt, work=None):
+    """What goes wrong before a cent is spent, each one seen on a paid clip. Returns (errors, warnings)."""
+    err, warn = [], []
+    places = plan.get("places") or []
+    for k in ("face", "body"):
+        if not plan.get(k):
+            err.append(f"the plan has no \"{k}\": the character goes as two pictures, a head close-up and one full-length "
+                       f"view (`remake.py card` cuts both from a sheet). A sheet of several views blends the face")
+    files = [plan.get("face"), plan.get("body")] + [p["image"] for p in places]
+    seen = {}
+    for i, f in enumerate(files):
+        if not f or f.startswith("http") or not os.path.exists(f):
+            continue
+        h = hashlib.sha256(open(f, "rb").read()).hexdigest()
+        if h in seen:
+            err.append(f"image {i + 1} is the same file as image {seen[h] + 1}")
+        seen.setdefault(h, i)
+    for i, f in enumerate(files):
+        if f and not f.startswith("http") and os.path.exists(f):
+            from PIL import Image
+            w, h = Image.open(f).size
+            if not 0.4 <= w / h <= 2.5:
+                err.append(f"image {i + 1} is {w}x{h}: the model takes pictures 0.4 to 2.5 wide for their height; pad or crop it")
+    if not plan.get("recolour"):
+        err.append("the plan has no \"recolour\": the new colours, by position (\"上身的衣服改为藏青色，下身的衣服改为卡其色\")")
+    elif re.search(r"[A-Za-z]{3,}", plan["recolour"] + (plan.get("source_person") or "")):
+        warn.append("recolour / source_person are not in Chinese: the tested prompt is Chinese throughout")
+    for word in ("短裤", "裙", "裤", "shorts", "skirt", "dress", "连衣裙", "上衣", "T恤"):
+        if word in (plan.get("recolour") or ""):
+            warn.append(f"recolour names a garment (\"{word}\"): name positions only (上身 / 下身). A skirt called shorts was "
+                        f"drawn as shorts and broke the reel's joke")
+            break
+    if (plan.get("place_mode") or ("picture" if places else "prompt")) == "picture" and not places:
+        err.append("place_mode is picture, but the plan has no places[]")
+    if plan.get("sound") and not plan.get("voice") and plan.get("mute_source", True) is False:
+        warn.append("the source goes with its own sound: a commercial track inside video 1 was refused for copyright on a "
+                    "line that took the same reel muted")
+    if plan.get("line"):
+        warn.append("the plan pins a line: leave it out, the server picks the cheapest line that takes this order")
+    try:
+        prof = json.load(open(os.path.join(GEO_DIR, f"{plan.get('geo', 'us')}.json"), encoding="utf-8"))
+        named = [b for b in prof.get("brands", []) if b.lower() in prompt.lower()]
+    except (OSError, ValueError):
+        named = []
+    if named:
+        warn.append(f"brands named in the prompt ({', '.join(named[:6])}): lines refuse them; keep them in pictures only")
+    return err, warn
 
 
 def cached_upload(work, path):
@@ -134,51 +201,93 @@ def limits(plan):
         bad.append(f"{model} has no {plan.get('resolution', '720p')}: {c.get('resolutions')}")
     if plan.get("aspect_ratio", "9:16") not in (c.get("aspect_ratios") or [plan.get("aspect_ratio", "9:16")]):
         bad.append(f"{model} has no {plan.get('aspect_ratio', '9:16')}: {c.get('aspect_ratios')}")
-    n_img = 1 + len(plan["places"])
+    n_img = 2 + len(plan.get("places") or [])
     if n_img > (c.get("max_reference_images") or 0):
         bad.append(f"{n_img} pictures, {model} takes {c.get('max_reference_images')}")
     if "reference" not in (c.get("image_modes") or ["reference"]):
         bad.append(f"{model} has no reference mode")
-    if plan.get("sound"):
+    if plan.get("voice"):
         if (c.get("max_reference_audios") or 0) < 1:
             bad.append(f"{model} takes no reference audio")
-        elif c.get("max_reference_audio_seconds") and duration(plan["sound"]) > c["max_reference_audio_seconds"] + 0.5:
-            bad.append(f"the sound is longer than {model}'s {c['max_reference_audio_seconds']} s: trim it")
+        elif c.get("max_reference_audio_seconds") and duration(plan["voice"]) > c["max_reference_audio_seconds"] + 0.5:
+            bad.append(f"the voice track is longer than {model}'s {c['max_reference_audio_seconds']} s: trim it")
     return bad, c
+
+
+def video_one(work, plan):
+    """Video 1 as it is sent: muted by default. The sound then reaches no supplier check (a commercial track inside the
+    video was refused for copyright where the same reel passed muted), and `finish` lays the source's own track back.
+    "mute_source": false keeps it, for a reel whose speech the model must hear."""
+    if plan["source"].startswith("http") or (plan.get("mute_source", True) is False and not plan.get("voice")):
+        return plan["source"]
+    out = os.path.join(work, "_video1_muted.mp4")
+    if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(plan["source"]):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", plan["source"], "-an", "-c:v", "copy", out], check=True)
+    return out
+
+
+def fitted(work, path, long_side):
+    """A picture no larger than the result (the model's own guide: bigger references add artefacts)."""
+    from PIL import Image
+    if path.startswith("http"):
+        return path
+    im = Image.open(path).convert("RGB")
+    if max(im.size) <= long_side:
+        return path
+    k = long_side / max(im.size)
+    os.makedirs(os.path.join(work, "_send"), exist_ok=True)
+    out = os.path.join(work, "_send", os.path.splitext(os.path.basename(path))[0] + ".png")
+    im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).save(out)
+    return out
 
 
 def dryrun(work):
     plan = load(work)
+    errors, warnings = lint(plan, build_prompt(plan), work)
+    if errors:
+        raise SystemExit("The plan isn't ready:\n- " + "\n- ".join(errors))
     bad, caps = limits(plan)
     if bad:
         raise SystemExit("The plan doesn't fit the model:\n- " + "\n- ".join(bad))
+    side = {"480p": 854, "720p": 1280, "1080p": 1920}.get(plan.get("resolution", "720p"), 1280)
+    pictures = [plan["face"], plan["body"]] + [p["image"] for p in plan.get("places") or []]
     body = {"model": plan.get("model", "seedance-2.5"), "resolution": plan.get("resolution", "720p"),
             "aspect_ratio": plan.get("aspect_ratio", "9:16"),
             "duration": int(plan.get("duration") or -(-duration(plan["source"]) // 1)),
-            "audio": True, "image_mode": "reference", "prompt": build_prompt(plan),
-            "images": [cached_upload(work, plan["card"])] + [cached_upload(work, p["image"]) for p in plan["places"]],
-            "videos": [cached_upload(work, plan["source"])]}
-    if plan.get("sound"):
-        body["audios"] = [cached_upload(work, plan["sound"])]
-    price = tiki.estimate(body)
+            "audio": bool(plan.get("voice")), "image_mode": "reference", "prompt": build_prompt(plan),
+            "images": [cached_upload(work, fitted(work, f, side)) for f in pictures],
+            "videos": [cached_upload(work, video_one(work, plan))]}
+    if plan.get("voice"):
+        body["audios"] = [cached_upload(work, plan["voice"])]
+    try:
+        price = tiki.estimate(body)
+    except Exception as e:   # a model that always makes sound: ask for it, `finish` replaces the track anyway
+        if "audio" not in str(e):
+            raise
+        body["audio"] = True
+        price = tiki.estimate(body)
     json.dump({"body": body, "estimate": price, "at": time.strftime("%Y-%m-%d %H:%M")},
               open(os.path.join(work, "dryrun.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     money = price.get("price_usd") or price.get("price") or price
+    mode = plan.get("place_mode") or ("picture" if plan.get("places") else "prompt")
     md = [f"# Dry run — {time.strftime('%Y-%m-%d %H:%M')}", "",
-          f"- model `{body['model']}`, {body['resolution']}, {body['aspect_ratio']}, {body['duration']} s, sound on "
-          f"(limits checked: reference video up to {caps.get('max_reference_video_seconds')} s, "
-          f"{caps.get('min_seconds')}-{caps.get('max_seconds')} s clips)",
-          f"- video 1: {os.path.basename(plan['source'])} ({duration(plan['source']):.2f} s, billed too)",
-          f"- image 1: {os.path.basename(plan['card'])}"]
-    md += [f"- image {i + 2}: {os.path.basename(p['image'])}" for i, p in enumerate(plan["places"])]
-    if plan.get("sound"):
-        md.append(f"- audio 1: {os.path.basename(plan['sound'])}")
-    md += [f"- price: {json.dumps(money)}", "", "## Prompt", "", "```text", body["prompt"], "```", "",
+          f"- model `{body['model']}`, {body['resolution']}, {body['aspect_ratio']}, {body['duration']} s; no line pinned: "
+          f"the server goes from the cheapest line that takes the order",
+          f"- place: by {mode}",
+          f"- video 1: {os.path.basename(body['videos'][0])} ({duration(plan['source']):.2f} s"
+          + (", muted; `finish` lays the source's sound back)" if body['videos'][0] != plan['source'] or plan.get('mute_source', True) else ")"),
+          f"- image 1: {os.path.basename(plan['face'])} (the face)", f"- image 2: {os.path.basename(plan['body'])} (full length)"]
+    md += [f"- image {i + 3}: {os.path.basename(p['image'])} (place)" for i, p in enumerate(plan.get("places") or [])]
+    if plan.get("voice"):
+        md.append(f"- audio 1: {os.path.basename(plan['voice'])} (new voice)")
+    md += [f"- price: {json.dumps(money)}"]
+    if warnings:
+        md += ["", "## Look at these first", ""] + [f"- {w}" for w in warnings]
+    md += ["", "## Prompt", "", "```text", body["prompt"], "```", "",
            "## Check before the order", "",
-           "- [ ] each place keeps the source's camera distance and crop (not wider), its layout, 6-10 traces, no people",
-           "- [ ] the outfit is the source's clothes in another colour: same cut and bare skin, no garment added",
-           "- [ ] the mouth line copies the source's mouth (no singing along to music)",
-           "- [ ] every must-keep moment is a timed line with a visible end state",
+           "- [ ] the face picture is a sharp head close-up, the body picture one full-length view; no sheet of views",
+           "- [ ] recolour names positions and colours only, no garment",
+           "- [ ] a place picture is a strict restyle of the source's own frame: every outline where it is in the video",
            "- [ ] the source has no burned-in text left",
            "- [ ] the price is what the person agreed to"]
     open(os.path.join(work, "dryrun.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
@@ -193,9 +302,8 @@ def sheet_dryrun(work, plan):
     from PIL import Image
     tmp = os.path.join(work, "_f0.jpg")
     frame(plan["source"], 0, tmp)
-    pics = [Image.open(tmp)] + [Image.open(p["image"]) for p in plan["places"]]
-    if not plan["card"].startswith("http"):
-        pics.append(Image.open(plan["card"]))
+    pics = [Image.open(tmp)] + [Image.open(p["image"]) for p in plan.get("places") or []]
+    pics += [Image.open(plan[k]) for k in ("face", "body") if plan.get(k) and not plan[k].startswith("http")]
     h = 720
     pics = [p.convert("RGB").resize((int(p.width * h / p.height), h)) for p in pics]
     s = Image.new("RGB", (sum(p.width for p in pics) + 10 * len(pics), h), "white")
@@ -232,7 +340,7 @@ def finish(work):
     res = os.path.join(work, "result.mp4")
     stage = os.path.join(work, "_master.mp4")   # 1080 wide (Reels' size), the chosen sound
     sound = ["-i", plan.get("original") or plan["source"], "-map", "0:v", "-map", "1:a", "-shortest"] \
-        if plan.get("final_sound", "result") == "source" else ["-map", "0:v", "-map", "0:a?"]
+        if plan.get("final_sound", "result" if plan.get("voice") else "source") == "source" else ["-map", "0:v", "-map", "0:a?"]
     size = {"9:16": (1080, 1920), "16:9": (1920, 1080), "1:1": (1080, 1080), "4:5": (1080, 1350), "3:4": (1080, 1440),
             "4:3": (1440, 1080)}.get(plan.get("aspect_ratio", "9:16"))
     fit = (f"scale={size[0]}:{size[1]}:force_original_aspect_ratio=increase:flags=lanczos,crop={size[0]}:{size[1]}"
@@ -289,6 +397,154 @@ def motion_curve(video, fps=12, width=64):
     return (d - d.mean()) / (d.std() + 1e-6)
 
 
+FACE_MODELS = {"face_detection_yunet_2023mar.onnx": "face_detection_yunet", "face_recognition_sface_2021dec.onnx": "face_recognition_sface"}
+
+
+def face_tools():
+    """OpenCV's own small face models (YuNet finds, SFace compares), fetched once to ~/.tikiapi-remake/models."""
+    import urllib.request
+    import cv2
+    home = os.path.join(os.path.expanduser("~"), ".tikiapi-remake", "models")
+    os.makedirs(home, exist_ok=True)
+    for name, folder in FACE_MODELS.items():
+        dst = os.path.join(home, name)
+        if not os.path.exists(dst) or os.path.getsize(dst) < 100_000:
+            urllib.request.urlretrieve(f"https://github.com/opencv/opencv_zoo/raw/main/models/{folder}/{name}", dst)
+    det = cv2.FaceDetectorYN.create(os.path.join(home, "face_detection_yunet_2023mar.onnx"), "", (320, 320), 0.6)
+    rec = cv2.FaceRecognizerSF.create(os.path.join(home, "face_recognition_sface_2021dec.onnx"), "")
+
+    def biggest(img):
+        det.setInputSize((img.shape[1], img.shape[0]))
+        found = det.detect(img)[1]
+        return None if found is None else max(found, key=lambda r: r[2] * r[3])
+
+    def vector(img, f):
+        import numpy as np
+        e = rec.feature(rec.alignCrop(img, f)).flatten()
+        return e / (np.linalg.norm(e) + 1e-9)
+    return biggest, vector
+
+
+def video_frames(video, step=0.5, size=(540, 960)):
+    import numpy as np
+    w, h = size
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vf", f"fps={1 / step},scale={w}:{h}", "-f", "rawvideo",
+                          "-pix_fmt", "bgr24", "-"], capture_output=True, check=True).stdout
+    n = len(raw) // (w * h * 3)
+    return np.frombuffer(raw, np.uint8)[:n * w * h * 3].reshape(n, h, w, 3)
+
+
+GRID_PRESETS = {   # columns x rows, line width for a 1024 px picture, as the public grid tools for Seedance set them
+    "light": (3, 3, 10),     # the lightest that works: start here
+    "close": (6, 6, 12),     # a face that fills the frame, or a dark background
+    "full": (4, 4, 15),      # a full-length figure
+}
+
+
+def grid(work, target, preset="light", cols=None, rows=None, width=None, colour="white", opacity=1.0):
+    """A plain grid over a whole reference, picture or video, for a reference a line refuses as "a real person" although
+    the person in it is drawn, rendered or AI-made (the check errs on the safe side), or whose person is replaced in
+    the result anyway. A few opaque lines across the whole frame, the same on every frame: not a mesh on the face.
+    Use the lightest preset that passes; lines can show in the clip, so the prompt gets "no grid lines" (plan "grid")."""
+    plan = load(work)
+    src = plan.get(target) if target in ("source", "face", "body") else target
+    if not src or src.startswith("http") or not os.path.exists(src):
+        raise SystemExit(f"no file for {target}")
+    c, r, w = GRID_PRESETS[preset]
+    c, r = cols or c, rows or r
+    ww, hh = [int(x) for x in subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                               "stream=width,height", "-of", "csv=p=0", src], capture_output=True,
+                                              text=True, check=True).stdout.strip().splitlines()[0].split(",")[:2]]
+    t = width or max(2, round(w * min(ww, hh) / 1024))
+    root, ext = os.path.splitext(os.path.basename(src))
+    video = ext.lower() in (".mp4", ".mov", ".webm", ".mkv")
+    out = os.path.join(work, f"{root}_grid{'.mp4' if video else '.png'}")
+    # The outer border is cropped off the drawing: only the inner lines stay, as the tools draw them.
+    vf = (f"drawgrid=x=-{t // 2}:y=-{t // 2}:w=iw/{c}:h=ih/{r}:t={t}:c={colour}@{opacity}")
+    codec = ["-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy"] if video else ["-frames:v", "1"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", vf, *codec, out], check=True)
+    print(json.dumps({"grid": out, "cells": f"{c}x{r}", "line_px": t, "colour": colour, "opacity": opacity,
+                      "next": f"set \"{target}\" to this file and \"grid\": true in plan.json; look at it first"}))
+
+
+def card_split(work):
+    """A character sheet cut into the two pictures the order takes: work/face.png (the biggest face, close) and
+    work/body.png (one full-length view, the one whose face is seen most from the front). Look at both: a sheet with
+    odd spacing wants the crop by hand."""
+    import cv2
+    plan = load(work)
+    card = cv2.imread(plan["card"])
+    det_all = cv2.FaceDetectorYN.create(os.path.join(os.path.expanduser("~"), ".tikiapi-remake", "models",
+                                                     "face_detection_yunet_2023mar.onnx"), "", (320, 320), 0.6)
+    face_tools()   # fetches the models on a first run
+    det_all.setInputSize((card.shape[1], card.shape[0]))
+    found = det_all.detect(card)[1]
+    if found is None:
+        raise SystemExit("no face found on the card")
+    faces = sorted(found, key=lambda r: -r[2] * r[3])
+    x, y, w, h = faces[0][:4]
+    cx, cy, r = x + w / 2, y + h / 2, max(w, h) * 0.95
+    x0, y0, x1, y1 = (int(max(0, cx - r * 0.8)), int(max(0, cy - r * 1.1)), int(min(card.shape[1], cx + r * 0.8)),
+                      int(min(card.shape[0], cy + r * 0.9)))
+    out = {"face": os.path.join(work, "face.png")}
+    cv2.imwrite(out["face"], cv2.resize(card[y0:y1, x0:x1], (1024, int(1024 * (y1 - y0) / (x1 - x0))),
+                                        interpolation=cv2.INTER_LANCZOS4))
+    small = [f for f in faces[1:] if f[2] < w * 0.6]
+    if small:
+        # The frontal view: eyes furthest apart for the face's width (landmarks 4..7 are the two eyes).
+        fx, fy, fw, fh = max(small, key=lambda f: abs(f[4] - f[6]) / f[2])[:4]
+        bx0, bx1 = int(max(0, fx + fw / 2 - fw * 1.9)), int(min(card.shape[1], fx + fw / 2 + fw * 1.9))
+        by0 = int(max(0, fy - fh * 0.9))
+        body = card[by0:card.shape[0], bx0:bx1]
+        k = 1280 / body.shape[0]
+        body = cv2.resize(body, (int(body.shape[1] * k), 1280), interpolation=cv2.INTER_LANCZOS4)
+        # Seedance takes pictures 0.4 to 2.5 wide for their height: a lone standing figure is narrower, so the
+        # backdrop is carried out to the sides (a line refused a 0.32 picture, 2026-12-11).
+        need = int(1280 * 0.5) - body.shape[1]
+        if need > 0:
+            body = cv2.copyMakeBorder(body, 0, 0, need // 2, need - need // 2, cv2.BORDER_REPLICATE)
+        out["body"] = os.path.join(work, "body.png")
+        cv2.imwrite(out["body"], body)
+    else:
+        out["note"] = "no full-length view found on the card: give a full-length picture as \"body\""
+    print(json.dumps({**out, "next": "set \"face\" and \"body\" in plan.json and look at both pictures"}))
+
+
+def identity(card, source, result):
+    """Whose face is in the remake: the card's or the source person's. Cosine of face vectors, 0.36 and up is the same
+    person. A remake at 0.6 to the card and 0.2 to the source is the character; 0.4 and 0.65 is the source's face with
+    the character's hair (seen when the source person is of the character's own type)."""
+    import cv2
+    import numpy as np
+    biggest, vector = face_tools()
+    c = cv2.imread(card)
+    cf = biggest(c)
+    if cf is None:
+        return {"error": "no face found on the card"}
+    ce = vector(c, cf)
+    a, b = video_frames(source), video_frames(result)
+    to_card, to_src, worst = [], [], []
+    for i in range(min(len(a), len(b))):
+        fb = biggest(b[i].copy())
+        if fb is None:
+            continue
+        eb = vector(b[i], fb)
+        to_card.append(float(eb @ ce))
+        fa = biggest(a[i].copy())
+        if fa is not None:
+            to_src.append(float(eb @ vector(a[i], fa)))
+        if to_card[-1] < 0.36:
+            worst.append(round(i * 0.5, 1))
+    if not to_card:
+        return {"error": "no face found in the remake"}
+    tc, ts = float(np.mean(to_card)), float(np.mean(to_src)) if to_src else None
+    verdict = ("the character" if tc >= 0.5 and (ts is None or ts < tc - 0.1) else
+               "blended with the source person" if ts is not None and ts >= tc - 0.1 and ts >= 0.36 else
+               "not the character" if tc < 0.36 else "look closely")
+    return {"to_card": round(tc, 2), "to_source": None if ts is None else round(ts, 2), "verdict": verdict,
+            "weak_seconds": worst[:20]}
+
+
 def sync(source, result, fps=12):
     """Does the remake move when the source moves? The correlation of the two motion curves over the whole clip and per
     2-second window. Measured 2026-12: a swap of the original 0.84, Seedance with the original as video 1 0.86, a
@@ -343,23 +599,29 @@ def check(work, vlm=None):
     sheet.save(sp, quality=85)
     out = {"sheet": sp, "times": times, "sync": sync(plan["source"], os.path.join(work, "result.mp4")
                                                          if os.path.exists(os.path.join(work, "result.mp4")) else final)}
+    who = plan.get("face") or plan.get("card")
+    if who and not who.startswith("http"):
+        try:
+            out["identity"] = identity(who, orig, final)
+        except Exception as e:   # no OpenCV or no network for the models: the sheet still shows the faces
+            out["identity"] = {"error": f"not measured: {e}"}
     if vlm:
         moments = "\n".join(f"- {m['from']}-{m['to']} s: {m['what']}" for m in plan.get("moments", [])) or "- none listed"
         ask = (f"Image 1 is a check sheet: in each pair the source video's frame ('src') is above the remake's frame "
-               f"('new') at the same second. Image 2 is the character card of {plan['character']['name']}. Answer only "
+               f"('new') at the same second. Image 2 is the character's face ({(plan.get('character') or {}).get('name', 'the character')}). Answer only "
                f"JSON with keys identity, pose_and_motion, camera, clothes, mouth, place, text, moments, verdict "
                f"('pass' or 'fail'), notes. identity: is 'new' the card's person in every frame. pose_and_motion: does "
                f"'new' have the same pose and movement as 'src' at each second (lying stays lying, the same arm up), list "
                f"the seconds that differ. camera: same distance and crop as 'src', or wider/closer. clothes: the plan "
-               f"wants '{plan['outfit']}'; list any garment in 'new' that 'src' does not have (shorts, a jacket, a loose "
+               f"wants the source's own clothes recoloured ({plan.get('recolour', '')}); list any garment in 'new' that 'src' does not have (shorts, a jacket, a loose "
                f"top) and any skin covered that is bare in 'src'. mouth: does the 'new' mouth do what the 'src' mouth "
                f"does, or does it sing or talk where 'src' does not. place: does every 'new' frame read as "
                f"'{plan.get('geo', 'us')}' and stay the same place; list anything foreign. text: any letters in 'new' "
                f"apart from brand or team logos and the plan's own captions. moments: for each line below, is it visible "
                f"at its time:\n{moments}")
         content = [{"type": "text", "text": ask}, {"type": "image_url", "image_url": {"url": data_url(sp, 2000)}}]
-        if not plan["card"].startswith("http"):
-            content.append({"type": "image_url", "image_url": {"url": data_url(plan["card"])}})
+        if who and not who.startswith("http"):
+            content.append({"type": "image_url", "image_url": {"url": data_url(who)}})
         out["vlm"], out["vlm_cost"] = ask_json(vlm, content)
     json.dump(out, open(os.path.join(work, "check.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log = os.path.join(os.path.dirname(os.path.abspath(work)), "remake_log.jsonl")
@@ -451,15 +713,31 @@ def read_text(work, box, vlm, dark=False, style="label"):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["prompt", "dryrun", "text", "order", "finish", "check"])
+    ap.add_argument("mode", choices=["prompt", "card", "grid", "lint", "dryrun", "text", "order", "finish", "check"])
     ap.add_argument("work")
     ap.add_argument("--vlm", help="a text model on TikiAPI that reads images (check, text)")
     ap.add_argument("--box", help="text: x0,y0,x1,y1 of the caption in source pixels (erase_text.py find prints it)")
+    ap.add_argument("--target", default="source", help="grid: source, face, body, or a file path")
+    ap.add_argument("--preset", default="light", choices=list(GRID_PRESETS), help="grid: light 3x3, close 6x6, full 4x4")
+    ap.add_argument("--cols", type=int)
+    ap.add_argument("--rows", type=int)
+    ap.add_argument("--width", type=int, help="grid: line width in pixels")
+    ap.add_argument("--colour", default="white")
+    ap.add_argument("--opacity", type=float, default=1.0)
     ap.add_argument("--dark", action="store_true", help="text: dark letters instead of white")
     ap.add_argument("--style", default="label", help="text: label | outline | shadow | plain-dark, unlike the source's")
     a = ap.parse_args()
     if a.mode == "prompt":
         print(build_prompt(load(a.work)))
+    elif a.mode == "card":
+        card_split(a.work)
+    elif a.mode == "grid":
+        grid(a.work, a.target, a.preset, a.cols, a.rows, a.width, a.colour, a.opacity)
+    elif a.mode == "lint":
+        plan = load(a.work)
+        errors, warnings = lint(plan, build_prompt(plan), a.work)
+        print("\n".join([f"ERROR: {e}" for e in errors] + [f"look: {w}" for w in warnings]) or "nothing found")
+        sys.exit(1 if errors else 0)
     elif a.mode == "dryrun":
         dryrun(a.work)
     elif a.mode == "text":

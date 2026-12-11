@@ -14,14 +14,11 @@ license: MIT
 
 # TikiAPI: reel remake
 
-A reel that already went viral is a tested script. Remake it in **one order** from the original: no face-swap
-chains, no frame-by-frame stages, no splices. The video model takes the original as `video 1` for the motion, the
-timing and the camera; the person comes from a character card, the place from one picture, the timing of mouths and
-gestures from the original sound (`audio 1`). Everything else is new: the face, the clothes, the room, the look of
-the text. Only the motion, the sound and the joke carry over, and they carry over **1:1**: every duck, turn, gesture
-and face at the source's second. Measured on the same reel, Seedance with the original as `video 1` kept the motion
-as closely as a face swap of the original (motion sync 0.86 vs 0.84); a model that re-plays the action from a
-reference picture or a loose guide scored 0.18 and on a fast reel -0.04, and the joke was gone. Keep this route.
+A reel that already went viral is a tested script. Remake it in **one order**, as an edit of the original: your
+character instead of the person, the same clothes in other colours, a place that reads as the target country, and
+every motion, face, cut and beat where the source has it. No face-swap chains, no frame-by-frame stages, no splices.
+The person comes from two pictures of the character; the place from one general instruction or from a picture; the
+sound is the source's own, laid back at the end.
 
 Calls follow the `tikiapi-generate` skill: the key from `TIKIAPI_KEY` (never printed), the price before the order, one
 paid clip at a time. Scripts are in `scripts/`; they need Python 3.10+ with numpy and Pillow, and ffmpeg.
@@ -30,11 +27,10 @@ paid clip at a time. Scripts are in `scripts/`; they need Python 3.10+ with nump
 |---|---|---|
 | 1. Read the reel | `reel_prep.py` | free |
 | 2. Erase burned-in text | `erase_text.py find` / `erase` | free |
-| 3. Pick and draw the place | `place.py pick` / `make` | two image edits |
-| 4. Write the plan, read the text | `plan.json` ([plan-format](references/plan-format.md)), `remake.py text` | under a cent |
-| 5. Dry run | `remake.py dryrun` | free (limits, uploads, price) |
-| 6. Order | `remake.py order` | the video |
-| 7. Finish and check | `remake.py finish` / `check` | free (`--vlm`: under a cent) |
+| 3. The plan: the character's two pictures, the colours, the place mode | `remake.py card`, `plan.json` ([plan-format](references/plan-format.md)); `place.py` only for a place by picture | free; two image edits per place picture |
+| 4. Lint and dry run | `remake.py lint`, `remake.py dryrun` | free (the plan's gaps, limits, uploads, price) |
+| 5. Order | `remake.py order` | the video |
+| 6. Finish and check | `remake.py finish` / `check` | free (`--vlm`: under a cent) |
 
 `--vlm` is any text model on TikiAPI that reads pictures (a Gemini Flash-class model from `list_models`).
 
@@ -65,6 +61,11 @@ It writes contact sheets with time stamps (the first 5 s at 6 fps, the whole ree
   people rewatch or comment on (a trace on the lips, a glance, a sound). Miss it and the remake fails.
 - **Must-keep moments:** each with its time and a visible end state ("by 2.7 s her arm rests above her head").
 - **The on-screen text:** its words, where it sits, when it shows.
+- **The shots:** how many, the second each starts, and what the camera sees in each. `cuts.txt` only catches hard
+  cuts; a whip turn to another angle (the back seat, then both faces from the front) shows on the sheet, not in the
+  file. This decides the route: a single take is one order and comes back 1:1; two or three shots need a line per shot
+  and a place picture per camera angle; four or more go shot by shot.
+- **The people:** everyone in frame, hands included, and where each one is.
 
 How to read it: [read-the-reel](references/read-the-reel.md). If `rea-video` is installed, its report (shots, stems,
 timeline) helps on long or cut-heavy reels; point its vision model at TikiAPI with `REA_VLM_BASE_URL`,
@@ -81,47 +82,48 @@ python scripts/erase_text.py erase source.mp4 work/clean.mp4 --box x0,y0,x1,y1
 (`--dark` for black text). Check `find.jpg`, then erase. A soft smear is fine because the place is redrawn anyway; no
 letter may be left, or the model copies it. Trim the source to what you need: its seconds are billed.
 
-## 3. The place: a new room every time
+## 3. The plan: who, what colours, which place mode
+
+The order is a video **edit**: "edit video 1: replace the person with the person of images 1 and 2, restage the
+place, change only the colours of the clothes, keep every motion". Seedance picks the task by the prompt's words. An
+edit keeps this very video and changes what is named; a prompt that calls video 1 "the motion reference" re-shoots the
+scene loosely and draws a face half the source person's. `remake.py` writes the edit prompt, in Chinese, from
+`work/plan.json` ([plan-format](references/plan-format.md)); write the plan's own words in Chinese.
+
+**The character is two pictures**: a sharp head close-up (`face`) and one full-length view (`body`). Never a sheet of
+several views: the model's guide advises against it and the face blends. From a sheet:
 
 ```bash
-ffmpeg -i work/clean.mp4 -frames:v 1 work/first.png        # the clean first frame
-python scripts/place.py pick --geo us --work work/          # fresh style, team, window and props → place_pick.json
-python scripts/place.py make --work work/ --frame work/first.png --layout "the grey sofa along the bottom half, the cream pillow at the left" --restyle "warm beige walls, a light grey sofa"
+python scripts/remake.py card work/        # plan "card" → work/face.png + work/body.png; look at both
 ```
 
-`make` does two edits from the source's clean **first frame**: (1) remove the person and keep the camera's distance,
-angle and crop and every big shape in the same spot and size, so the character has somewhere to be exactly where the
-original person is; (2) add the country's traces in the parts of the frame that show, such as a strip of wall. A picture
-framed wider than the source makes the model change the pose (she sits up instead of lying), so check the crop first. It saves `place_1.png`, `place_2.png` and `place_compare.jpg`.
+Keep the character's glasses and hair as they are: they are what the face is recognised by.
 
-- **In bulk and local:** 6–10 traces per place, from walls to windows: a local sports team's jersey, pennant or
-  poster, store bags, drinks, outlets, a thermostat, a street view. The national flag at most once in five places.
-- **Never the same twice:** `place.py` logs every place (`~/.tikiapi-remake/places_log.jsonl`) and skips the styles,
-  teams and props of the last reels. Two reels with the same flag, window or truck look like a template.
-- **Check `place_compare.jpg`:** the same distance and crop as the first frame (the same objects cut by each edge),
-  the layout matches, the traces are visible and not where the person will be, nobody is left, no text. Redraw if the
-  camera moved back or the layout moved. When the source cuts to the same room, one place serves the whole reel; a
-  frame where the person covers least of the room is the best one to draw from.
-- **Fit the room to the joke:** a reel about truck guys reads best in a Texas bedroom, not a New York flat. Pass
-  `--style` when the rotation's pick fights the joke, and rewrite props that the room type doesn't have (no fireplace
-  in a bedroom) in `place_pick.json` before `make`.
+**The clothes stay the source's own; only the colours change**, and `recolour` names positions, never garments:
+"上身的衣服改为藏青色，下身的衣服改为卡其色". Name nothing that stays the same. A skirt written as "shorts" came back as
+shorts, and the reel's joke (what she takes off from under it) was gone.
 
-Prompts and fixes: [prompts](references/prompts.md).
+**Other people stay as they are** by default (`others: "keep"`).
 
-## 4. The character, the outfit, the plan
+**The place has two modes** (`place_mode`):
 
-The character is one **card**: a single sheet with a face close-up and full-length views of one person (see
-`tikiapi-character`). The prompt says what to take from it (face, glasses, hair, figure) and what not (the card's
-own outfit).
+| Mode | What you prepare | What you get |
+|---|---|---|
+| `prompt` (default) | nothing | One general paragraph, the same for every reel: restage the whole scene so it reads as another place in the country; near surfaces get another make, material and colour in the same positions; the view outside and behind becomes the country's; a few everyday things are added. Seats recoloured, a new street outside, a small prop. |
+| `picture` | a place picture per camera angle | The place is unmistakably another one (another car, another room), with the exact things you drew: a team pennant, a store bag. |
 
-The **outfit** is by default the source's own clothes in **another colour**: the same cut, fit, length and bare
-skin. That keeps the reel intact and still makes it not a copy. Never add a garment: no shorts over bare legs, no
-loose tee over a tight top, no jacket. Covering the skin the joke rests on kills the reel. Name in the plan what is
-bare ("below the crop top only bare hips and bare legs, no shorts").
+For `picture`, each place is a **strict restyle of the source's own frame**:
 
-Write `work/plan.json` ([plan-format](references/plan-format.md)): the files, the character, the outfit, the place
-with its traces and where the person is in it, the must-keep moments, the order settings, the text. Then
-`python scripts/remake.py prompt work/` prints the prompt it will send.
+```bash
+ffmpeg -ss <t> -i work/clean.mp4 -frames:v 1 work/first.png
+python scripts/place.py pick --geo us --work work/
+python scripts/place.py make --work work/ --frame work/first.png --layout "the reclined seat leaning left, the side window upper right, the visor across the top" --restyle "saddle-brown leather seats, a beige roof lining; a ranch road outside"
+```
+
+Open `place_compare.jpg`: every outline must sit where it is in the frame (the seat leans the same way, the window is
+the same size). A place with another geometry makes the model follow the picture and re-play the motion: on one reel
+the motion sync fell from 0.84 to 0.28 for that alone. A new angle in the source gets a picture of its own, drawn from
+a frame of that angle. Traces, rotation and fitting the room to the joke: [prompts](references/prompts.md).
 
 The **on-screen text**:
 
@@ -129,41 +131,74 @@ The **on-screen text**:
 python scripts/remake.py text work/ --box x0,y0,x1,y1 --vlm <model> [--dark] [--style label]
 ```
 
-It finds when the caption in that box changes (white letters stay still while the video moves; `--dark` for black
-ones), reads each caption with the vision model, translates it into the geo's language (an English caption stays as
-it is), and writes `work/text.json` with the source's timing and place, in a style unlike the source's. Use the box
-`erase_text.py find` printed, widened to the longest caption. Read the file before going on: the words carry the joke.
+It finds when the caption in that box changes, reads each caption with the vision model, translates it into the geo's
+language and writes `work/text.json` with the source's timing and place, in a style unlike the source's.
 
-## 5. Dry run: the order without the order
+## 4. Lint and dry run: the order without the order
 
 ```bash
-python scripts/remake.py dryrun work/
+python scripts/remake.py lint work/        # free, no uploads
+python scripts/remake.py dryrun work/      # uploads, the exact order, the price; nothing is generated
 ```
 
-It first checks the plan against the model's limits in the live catalog (reference video and audio seconds, clip
-length, resolution, aspect ratio, number of pictures) and stops with the reason if one is off. Then it uploads the
-files (cached for 40 h), builds the exact order body, asks the price, and saves `dryrun.md` (settings, prompt, price,
-checklist) and `dryrun.jpg` (first frame, place, card side by side). Nothing is generated and nothing is charged.
-Show both to the person. Check:
-- the price: a reference video is billed for the result's seconds **plus** its own, so 11 s from 10.9 s ≈ 22 s;
-- the place, the outfit, the mouth line, the timed moments, no text left in the source.
+`lint` stops a plan without the two pictures or the colours, a picture outside the model's 0.4–2.5 width-to-height,
+one picture sent twice; it warns about a garment named in `recolour`, brand names, a pinned line. `dryrun` then checks
+the model's limits in the live catalog, sends each picture no larger than the result, sends video 1 **muted**, asks
+the price and writes `dryrun.md` and `dryrun.jpg`. Show both to the person.
 
-Seedance notes: the reference video sets the length limit (Seedance 2.0 takes up to 15 s, 2.5 up to 30 s: read the
-catalog, it changes); sound must be on with a video reference; 720p is enough for Reels, the master is scaled to 1080.
-A refused order costs nothing: reword the action plainly, without explicit words, and dry-run again.
+- **The sound.** Video 1 goes without its sound and `finish` lays the source's own track back. A commercial track
+  inside the video was refused for copyright on a line that then took the same reel muted. Set `mute_source: false`
+  only for a reel whose speech the model must hear.
+- **No line is pinned.** The server goes from the cheapest line that takes this order to the next. A refusal costs
+  nothing.
+- **What the source shows matters.** A reel is a real person in a reference video: some lines refuse that outright,
+  some refuse what happens in it. A recognisable mask, logo or character in the source: say in `others` what plain
+  thing it becomes.
 
-## 6. Order
+## When a line refuses
+
+A refusal costs nothing and says which part failed. The fix is yours to make before ordering again; the service does
+not alter an order by itself.
+
+| The refusal says | What to do |
+|---|---|
+| The sound or music didn't pass a copyright check | Already handled: video 1 goes muted and `finish` lays the track back. With a `voice`, try another voice file. |
+| A real person in a reference picture or video | Order again as is: the server moves to a line that takes such references. If every line refuses and the person in the picture is drawn, rendered or AI-made (the check errs on the safe side), or is replaced in the result anyway, put a grid over that reference (below). |
+| The content of the video or the prompt | Change what is shown or said: trim the seconds that draw the refusal, reword the action plainly, turn a recognisable mask, logo or character into a plain thing in `others`. |
+| A brand, a film, a character | Take the name out of the prompt; in a place picture keep it small or drop it. |
+| The picture's shape | Each picture is 0.4 to 2.5 wide for its height: `remake.py card` pads a narrow full-length view. |
+| Timed out, unavailable, maintenance | Not the order's fault: order again, the server takes another line. |
+
+**The grid**, as the public grid tools for Seedance set it: a few opaque white lines across the **whole** frame, the
+same on every frame. Not a mesh drawn on the face, not a faint overlay.
+
+```bash
+python scripts/remake.py grid work/ --target source          # 3x3, white, opaque: the lightest, start here
+python scripts/remake.py grid work/ --target face --preset close   # 6x6: a face that fills the frame, a dark background
+python scripts/remake.py grid work/ --target body --preset full    # 4x4: a full-length figure
+```
+
+| Preset | Cells | Line (on a 1024 px picture) | For |
+|---|---|---|---|
+| `light` | 3 x 3 | 10 px | the default: the lightest that works |
+| `close` | 6 x 6 | 12 px | a close-up face, a dark background |
+| `full` | 4 x 4 | 15 px | a full-length figure |
+
+Point the plan at the new file and set `"grid": true`: the prompt then says that the grid lines are only marks and
+the clip has none. Lines can still show in a clip, so use the lightest preset that passes and look at the result.
+This is for a reference whose person is not a real one or does not appear in the result. A real person's photo as
+the look of the character is refused on purpose, and a grid is not the way around that.
+
+## 5. Order
 
 ```bash
 python scripts/remake.py order work/
 ```
 
-One order, after the person's go. The id goes to `orders.jsonl` before polling; running it again resumes the same
-id and never orders twice. `queued` or `running` is not failed. The order body: `image_mode: reference`, `audio:
-true` (lines refuse silent clips with a video reference), images = card then places, videos = the clean source,
-audios = the source's sound.
+One order, after the person's go. The id goes to `orders.jsonl` before polling; running it again resumes the same id
+and never orders twice. `queued` or `running` is not failed.
 
-## 7. Finish and check
+## 6. Finish and check
 
 ```bash
 python scripts/remake.py finish work/              # 1080×1920 master, the sound, the text on top, compare.mp4
@@ -182,8 +217,13 @@ have, a mouth singing to the music, a camera pulled back. With `--vlm` a vision 
 the joke lands; a new look, so it is not a copy. Keep the source's place unless it covers the character's face in
 the remake; a caption across her face for longer than a duck or a turn is moved.
 
+`check.json` also has `identity`: how close the remake's face is to the card (`to_card`) and to the source person
+(`to_source`); 0.36 and up means the same person. The character reads about 0.6 to the card and 0.2 to the source.
+Near 0.4 and 0.65 it is the source's face with the character's hair: a fail, even when every frame looks pleasant.
+
 Check in this order and stop at the first failure. Never judge the remake alone: always next to the source.
-1. Sync and identity: the motion sync is ≥ 0.75 and the character's face is there every second.
+1. Sync and identity: the motion sync is ≥ 0.75; `identity.verdict` is "the character" (closer to the card than to
+   the source person), every second.
 2. Each must-keep moment at its time.
 3. The place stays the same and stays local, first frame to last.
 4. The clothes are the source's cut in another colour, with nothing added.
@@ -191,19 +231,24 @@ Check in this order and stop at the first failure. Never judge the remake alone:
 6. Mouths and gestures against the sound: the mouth does what the source's mouth does; music alone never makes the
    character sing along.
 
+What the result tells you: a clip that follows the first shot and loses the rest wants `shots[]` and a place per
+angle, not a retry; a refusal for content or a protected work wants other words or another line, not the same order
+again; "unavailable", "maintenance" and timeouts are the line, not the prompt: order without pinning a line so the
+next one takes it.
+
 A redo changes one thing at a time. A refused order costs nothing: reword the action plainly, never fall back to a
 still picture. Hand back the final video and `compare.mp4`.
 
 ## New speech
 
 When the source speaks another language than the geo's: translate the words, keep their length and pauses, voice
-them (`tikiapi-generate`, a text-to-speech or voice-clone model), lay that track as `audio 1` instead of the source's
-sound, and say in the prompt that the lips follow audio 1.
+them (`tikiapi-generate`, a text-to-speech or voice-clone model), and set it as `voice` in the plan: it goes as audio 1, video 1 goes
+muted, and the prompt says the lips follow audio 1.
 
 ## Rights
 
 The original's people never carry over: their face, body, clothes and tattoos are replaced, and the prompt says so.
-The original's sound is someone's recording. Use it as `audio 1` for timing, and when posting, attach the platform's
+The original's sound is someone's recording. It travels inside video 1 for timing, and when posting, attach the platform's
 own copy of the trending sound, or a sound you may use.
 
 ## Related skills

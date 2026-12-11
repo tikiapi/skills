@@ -42,11 +42,11 @@ Claude Code and give it this file.
 
 ## 3. Tools
 
-Python 3.10+ with three packages, and ffmpeg:
+Python 3.10+ with four packages, and ffmpeg:
 
 ```bash
 python3 --version          # Windows: python --version
-pip install numpy pillow yt-dlp
+pip install numpy pillow opencv-python yt-dlp
 ffmpeg -version && ffprobe -version
 ```
 
@@ -55,7 +55,8 @@ No ffmpeg: macOS `brew install ffmpeg`, Windows `winget install Gyan.FFmpeg` (th
 
 ## 4. The skill
 
-Install it from GitHub, together with `tikiapi-character` (for the character card), into the agent's skills folder:
+Install it from GitHub, together with `tikiapi-character` (for the character's pictures), into the agent's skills
+folder. To update, run the same commands again: they replace the old copy.
 
 | Agent | Folder |
 |---|---|
@@ -86,13 +87,16 @@ scripts are in `tikiapi-reel-remake/scripts/`; call them with the full path.
 
 ## 5. What you need from the person
 
-1. **The character:** one card, a single picture of one person: a face close-up and full-length views. Their own
-   face, an invented person, or someone who agreed; never a celebrity or a stranger. No card yet: make one with the
-   `tikiapi-character` skill from their photos (a few image generations; show the price first).
+1. **The character:** a sharp head close-up and one full-length picture of the same person; a character sheet works
+   too (`remake.py card` cuts the two pictures out of it). Their own face, an invented person, or someone who agreed;
+   never a celebrity or a stranger. No pictures yet: make them with the `tikiapi-character` skill (a few image
+   generations; show the price first).
 2. **The reel:** a link or the file. `python3 -m yt_dlp -o "src.%(ext)s" "<link>"`. If Instagram refuses (it often
    wants a signed-in account, or the reel is age-restricted), ask the person to save the video on their phone and
    give you the file.
 3. **The country:** where viewers should be. The United States by default; any country works.
+4. **How different the place must be.** Ask once: "a new look for the place is enough" (the default, nothing to
+   prepare) or "it must be clearly another place, with things I choose" (a place picture, two image generations).
 
 Make a work folder per remake, for example `~/remakes/<name>/`, and keep the original file untouched in it.
 
@@ -102,45 +106,64 @@ The order of work, with the stops where the person decides:
 
 | Step | Command (scripts folder = `S`) | Stop |
 |---|---|---|
-| Read the reel | `python3 $S/reel_prep.py src.mp4 prep` | Tell the person why it works and which moments must stay |
+| Read the reel | `python3 $S/reel_prep.py src.mp4 prep` | Tell the person why it works, who is in it, what each one wears and which moments must stay |
 | Erase burned-in text | `erase_text.py find` → `erase … --box` | |
-| The place | `place.py pick --geo us --work .` → `place.py make …` | Show `place_compare.jpg`: same crop as the source? |
-| The plan and the text | `plan.json`, then `remake.py text . --box … --vlm <model>` | |
-| Dry run (free) | `remake.py dryrun .` | Show the price and `dryrun.jpg`; wait for **yes** |
+| The character's two pictures | `remake.py card .` (from a sheet) | Look at `face.png` and `body.png` |
+| The plan | `plan.json`: who is replaced, the new colours, the place mode | |
+| A place picture (only for "clearly another place") | `place.py pick --geo us --work .` → `place.py make …` | Show `place_compare.jpg`: every outline where the source has it? |
+| The text | `remake.py text . --box … --vlm <model>` | |
+| Lint and dry run (free) | `remake.py lint .`, `remake.py dryrun .` | Show the price and `dryrun.jpg`; wait for **yes** |
 | Order | `remake.py order .` | One order; running it again resumes, never re-orders |
 | Finish | `remake.py finish .` | |
 | Check | `remake.py check . --vlm <model>` | Deliver only if it passes |
 
-`<model>` is any text model from `GET /v1/models` that reads pictures (a fast, cheap one is enough).
+`<model>` is any text model from `GET /v1/models` that reads pictures (a fast, cheap one is enough). You never choose
+where the order runs: the service sends it to the cheapest place that takes it and moves on if one refuses.
 
 ## 7. Rules that make it work
 
 Each of these comes from a remake that failed without it.
 
-- **1:1 or nothing.** Every duck, turn, gesture and face at the source's second. `check` measures the motion sync:
-  below 0.5 the action was re-played, not copied, and the remake fails however good the frames look. Never judge
-  the remake alone; always next to the source (`compare.mp4`, `check_sheet.jpg`).
-- **The same clothes, another colour.** The same cut, fit and bare skin; never add a garment.
-- **The place keeps the source's crop.** A place picture framed wider than the source makes the person sit up
-  instead of lying, or stand elsewhere. Redraw it until the same objects are cut by the same edges.
-- **A new place every time,** with 6–10 local traces, chosen to fit the joke.
-- **The mouth copies the source's mouth.** Music alone never makes the character sing along.
+- **The order is an edit of the source**, written by `remake.py` in Chinese. Don't rewrite the prompt by hand into
+  "video 1 is a motion reference": that re-shoots the scene and gives a face half the source person's.
+- **The character is two pictures**, head and full length. Never a sheet of several views. Keep their glasses and
+  hair as they are.
+- **The same clothes, other colours, and no garment named.** `recolour` says positions and colours only ("上身的衣服
+  改为藏青色，下身的衣服改为卡其色"). A skirt called "shorts" comes back as shorts and can break the reel's joke.
+- **Name nothing that stays the same**: other people, objects, the action. What isn't named is kept.
+- **A place picture lies on the source's frame outline for outline.** One drawn with another geometry makes the
+  model follow the picture and re-play the motion.
+- **1:1 or nothing.** `check` measures the motion sync (below 0.5: re-played, a fail) and whose face it is (closer to
+  the character than to the source person). Never judge the remake alone; always next to the source (`compare.mp4`,
+  `check_sheet.jpg`).
+- **The source goes muted** and its sound is laid back by `finish`. When posting, attach the platform's own copy of
+  the trending sound.
 - **The text comes back:** the same words translated into the country's language, the same place and timing, a
   different style. It never covers the face for longer than a duck or a turn.
-- **The original sound goes in as `audio 1`.** When posting, attach the platform's own copy of the trending sound.
 
 ## 8. If something goes wrong
+
+A refused or failed order costs nothing. Fix what the answer names, then dry-run and order again; the service never
+changes an order by itself.
 
 | What you see | What to do |
 |---|---|
 | `invalid_api_key` | The person sets `TIKIAPI_KEY` again; restart the agent |
 | Not enough balance | The person tops up at https://tikiapi.com/dashboard/billing |
-| The dry run stops: "doesn't fit the model" | Do what it says (trim the source, change the length or the model) |
-| The order is refused | Nothing was charged. Reword the action plainly, without explicit words; dry-run again |
+| `lint` or the dry run stops | Do what it says: the two pictures, the colours, a picture's shape, the length |
+| Refused: a real person in a reference | Order again as is once. Still refused, and the person in that reference is drawn, AI-made or replaced in the result: `remake.py grid . --target source` (or `face`, `body`), point the plan at the new file, set `"grid": true` |
+| Refused: the content of the video or the prompt | Trim the seconds that draw the refusal, or say in `others` what plain thing a mask, logo or character becomes |
+| Refused: a brand, film or character | Take the name out of the plan's words |
+| Refused: the sound | Only with a `voice`: try another voice file. The source's own sound is never sent |
+| Timed out, unavailable, "didn't deliver" | Not the order's fault. Order again |
 | `queued` / `running` for a long time | It is not failed. Run `order` again later: it resumes the same order |
-| The sync is below 0.5 | Don't deliver. Check the place crop and the plan's moments, then one redo with one change |
+| The face is not the character's (`identity`) | Sharper head close-up; keep the glasses; never a sheet |
+| The sync is below 0.5 | Don't deliver. With a place picture: redraw it on the source's frame, or use the place by prompt |
+| A garment or object changed | It was named in the plan: take the name out |
 | Instagram won't download | Ask for the file |
 | `ffmpeg` not found | Install it (step 3) and open a new terminal |
+
+Still stuck: send the order's id (it is in `orders.jsonl`) and `dryrun.md` to support at https://tikiapi.com/contact.
 
 ## 9. At the end
 

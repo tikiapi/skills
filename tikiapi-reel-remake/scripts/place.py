@@ -92,11 +92,13 @@ def make(work, frame, layout, restyle, model="seedream-5.5", log=DEFAULT_LOG):
     one = os.path.join(work, "place_1.png")
     two = os.path.join(work, "place_2.png")
     if not os.path.exists(one):
-        prompt = (f"Edit this photo. Remove every person completely: nobody is in the frame. Keep the camera exactly as it is: "
-                  f"the same distance, angle and crop; do not zoom out and do not show more of the room. Keep every "
-                  f"shape in the same position, size and outline: {layout}. Only restyle the "
-                  f"materials and colours: {restyle}. Real unedited phone photo, the same light and time of day, natural "
-                  f"colours, no text, no people.")
+        # A strict restyle: the picture must lie on the source's frame outline for outline. A place drawn with the seat
+        # upright where the source's leans made the video model follow the picture and re-play the motion (sync 0.28);
+        # redrawn outline for outline, the same order kept it (0.84).
+        prompt = (f"Edit this photo. Remove every person completely: nobody is in the frame. This is a strict restyle: do not "
+                  f"move the camera and do not move, resize, straighten or redraw the shape of anything. Every outline stays "
+                  f"where it is in the frame: {layout}. Change only materials, colours and what is seen through windows: "
+                  f"{restyle}. Real unedited phone photo, the same light and time of day, natural colours, no text, no people.")
         tiki.generate({"model": model, "resolution": "2K", "aspect_ratio": "9:16", "prompt": prompt,
                        "images": [tiki.upload(frame)]}, one, rec)
     if not os.path.exists(two):

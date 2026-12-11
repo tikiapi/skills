@@ -52,15 +52,17 @@ country.
 |---|---|---|
 | 1. Read the reel: timed contact sheets, sound, loudness, cuts | `reel_prep.py` | free |
 | 2. Find and erase burned-in text in any language | `erase_text.py` | free |
-| 3. Draw a fresh local place from the first frame, same crop | `place.py` | two image edits |
-| 4. One plan file; read the on-screen text | `plan.json`, `remake.py text` | under a cent |
-| 5. Dry run: model limits, uploads, the exact price | `remake.py dryrun` | free |
-| 6. One video order: the original as `video 1`, the original sound as `audio 1` | `remake.py order` | the video |
+| 3. The character as two pictures (head, full length); the plan: who, new colours, place by prompt or by picture | `remake.py card`, `plan.json`; `place.py` only for a place by picture | free; two image edits per place picture |
+| 4. Read the on-screen text | `remake.py text` | under a cent |
+| 5. Lint and dry run: the plan's gaps, model limits, uploads, the exact price | `remake.py lint`, `remake.py dryrun` | free |
+| 6. One video order: an edit of the original, sent muted | `remake.py order` | the video |
 | 7. Finish (full size, text back on) and check against the original | `remake.py finish`, `check` | free |
 
-The video model takes the original as the motion reference, so every duck, turn, gesture and face lands at the
-source's second. Measured on the same reel, motion sync with the original was 0.86 for this route, 0.84 for a face
-swap of the original, and 0.18 for a model that re-plays the action from a picture: re-played clips lose the joke.
+The order is an **edit of the original**: the person is replaced by your character, the place is restaged, the
+clothes keep their cut and change colour, and everything that isn't named stays, so every duck, turn, gesture and
+face lands at the source's second. On one reel the same line gave a motion sync of 0.84 this way with the character's
+own face; a prompt that only called the original "a motion reference" re-shot the scene and blended the face with the
+source person's. If a line refuses a reference, [SKILL.md](SKILL.md#when-a-line-refuses) says what to change.
 
 ## Countries
 
@@ -103,14 +105,15 @@ that already proved itself. Post it from an account set up for the US.
 **Is it a face swap?** No. A face swap keeps the original room, clothes and text, which keep pointing at the original
 country. The remake redraws the place and the person and keeps only the motion, the timing, the joke and the sound.
 
-**Can I use an AI influencer or AI UGC character?** Yes: any character card you own, an invented person, or a real
-person who agreed. The original creator's face, body and tattoos never carry over.
+**Can I use an AI influencer or AI UGC character?** Yes: two pictures of any character you own (a head close-up and one full-length view; a sheet is cut
+into them for you), an invented person, or a real person who agreed. The original creator's face, body and tattoos never carry over.
 
 **Which reels work best?** One-take reels with a clear joke, up to the longest clip the video model takes (the dry run
 reads the limit from the live model list and stops if the plan doesn't fit).
 
-**Does it keep the original sound?** Yes, as the timing guide for every gesture and mouth movement. When you post,
-attach the platform's own copy of the trending sound, or a sound you may use.
+**Does it keep the original sound?** Yes. The original is sent without its sound (a commercial track inside a
+reference gets orders refused) and the same track is laid back on the result. When you post, attach the platform's own
+copy of the trending sound.
 
 **Which country by default?** The United States. Say any other country and the place, brands, teams, money and text
 follow it.

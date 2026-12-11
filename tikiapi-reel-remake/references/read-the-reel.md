@@ -25,7 +25,7 @@ its words, where it sits and when it shows.
 
 From `loudness.txt` and by ear: who speaks, sings, laughs or moans, and when; whether their mouth is visible at that
 moment; music or none. A hidden mouth means the sound can carry the moment without exact lip sync. A visible singing
-mouth means `audio 1` is essential.
+mouth means the sound inside video 1 is essential: never mute the source unless a new voice replaces it.
 
 ## Cuts
 

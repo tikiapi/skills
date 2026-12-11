@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 (2026-12-11)
+
+`tikiapi-reel-remake`, rebuilt on what paid remakes showed:
+
+- **The order is a video edit**, written in Chinese by `remake.py`: "edit video 1, replace the person, restage the
+  place, change only the colours". An edit keeps the source's motion second by second; the old "video 1 is a motion
+  reference" prompt re-shot the scene and gave a face half the source person's.
+- **The character is two pictures**, a head close-up and one full-length view (`remake.py card` cuts them from a
+  sheet), each within the model's 0.4-2.5 shape and no larger than the result.
+- **Two place modes**: by prompt (the default: one general paragraph for any reel, nothing to draw) or by picture, a
+  strict restyle of the source's own frame.
+- **Clothes by colour only**: positions and colours, never a garment's name.
+- **The source goes muted** and `finish` lays its sound back; no audio reference unless there is a new voice.
+- **`remake.py grid`**: a plain grid over a refused reference, picture or video, with the presets the public grid
+  tools use; **`remake.py lint`**: the plan's gaps before anything is uploaded; `check` now measures whose face the
+  remake has.
+- A table of refusals and what to do about each, in SKILL.md and AGENT_GUIDE.md. No line is ever chosen: the service
+  routes the order.
+
 ## 0.3.0 (2026-12-10)
 
 New skill:
