@@ -34,6 +34,21 @@ paid clip at a time. Scripts are in `scripts/`; they need Python 3.10+ with nump
 
 `--vlm` is any text model on TikiAPI that reads pictures (a Gemini Flash-class model from `list_models`).
 
+## Which recipe this reel needs
+
+Decide after step 1, before the plan. The full account, with every test and its numbers:
+[recipes](references/recipes.md).
+
+| The reel | Recipe | What the plan holds |
+|---|---|---|
+| The source person is clearly another type than the character (age, hair, build) | **A. One sheet** | `card`, `recolour`, `places` |
+| The source person is the character's own type, or the reel is a talking close-up, or recipe A came back with a face between the two | **B. Key frames** | `face`, `keyframes` ([keyframes](references/keyframes.md)) |
+
+In both, video 1 is the source with its sound, the place comes from a picture drawn on the source's own frame, and
+no action is written in words. **Tattoos and jewellery of the source person stay in both recipes: not solved.** Say so
+before the order when the source has them. A worked example with every input picture:
+[examples/michelle](examples/michelle/README.md).
+
 ## 0. Ask for the geo
 
 The target country: the United States by default, any country works. Everything localises to it: the place, the
@@ -140,6 +155,24 @@ the same size). A place with another geometry makes the model follow the picture
 the motion sync fell from 0.84 to 0.28 for that alone. A new angle in the source gets a picture of its own, drawn from
 a frame of that angle. Traces, rotation and fitting the room to the joke: [prompts](references/prompts.md).
 
+### Key frames (recipe B)
+
+When the source person is the character's own type, one sheet is not enough: the model sees her in every frame and
+the character once. Give it the character inside the reel's own frames:
+
+```bash
+python scripts/remake.py keyframes work/ --at 0,1.5,3.5,6.5,8,9,10,14.5 --image-model nano-banana-3
+```
+
+It cuts the source's frame at each second, orders the same frame with the character in it (from `face`, `body` and
+the first place picture) and writes `"keyframes"` into the plan. Pick the seconds where a gesture starts or ends, one
+every 1-2 s in a talking close-up. Try two picture models on the same frames and choose by eye (`nano-banana-3`,
+`gpt-image-2.6-sunburst`, `seedream-5.5`), then look at **every** key frame at full size next to its source frame:
+the same pose, whole arms, five fingers, one person and one room in all of them. The order is then the source video,
+the key frames with their seconds and the face; `card`, `recolour` and `places` are not sent. On the reel where one
+sheet gave a face between the two (0.67 / 0.52, motion 0.75), eight key frames gave the character (0.71 / 0.40) at a
+motion sync of 0.84. Prompts, model notes and checks: [keyframes](references/keyframes.md).
+
 The **on-screen text**:
 
 ```bash
@@ -218,7 +251,13 @@ and never orders twice. `queued` or `running` is not failed.
 ```bash
 python scripts/remake.py finish work/              # 1080×1920 master, the sound, the text on top, compare.mp4
 python scripts/remake.py check work/ --vlm <model>  # the source above the remake every second → check_sheet.jpg
+python scripts/remake.py bill work/                # what it all cost → bill.md
 ```
+
+**The bill goes to the person with the result.** `bill` puts the video order first and under it everything else the
+work used (place pictures, a character card, text reading), each with its model and what was charged; a refused or
+failed order shows as 0. It reads every `*.jsonl` order record in the folder; pictures made outside it go into the
+plan as `"extra_orders": ["<generation id>", …]`.
 
 `check` first measures the **motion sync**: how closely the remake moves when the source moves, as one number and per
 2-second window (≥ 0.75 ok, 0.5–0.75 look closely, below 0.5 the action was re-played, not copied: a fail, whatever

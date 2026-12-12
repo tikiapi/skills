@@ -128,6 +128,15 @@ Each of these comes from a remake that failed without it.
   person's face, hair or build stays, the whole person is made again. Don't rewrite it by hand into "edit video 1" or
   "video 1 is a motion reference": both gave a face half the source person's.
 - **The character is one card**, the face large on it. Keep their glasses and hair as they are.
+- **Pick the recipe by the source person** (`references/recipes.md`). Clearly another type than the character: one
+  card is enough. The character's own type, a talking close-up, or a first clip with a face between the two: make
+  **key frames** (`remake.py keyframes`, `references/keyframes.md`): the source's own frames with the character
+  already in them, sent with their seconds. Try two picture models on the same frames, show the person both, and look
+  at every key frame at full size before the video. `examples/michelle/` has a full set to copy from.
+- **Describe no action in the prompt.** The video carries the motion and the key frames the poses; a gesture written
+  in words is acted on top of the source's.
+- **Tattoos and jewellery of the source person stay**, with one card and with key frames. This is not solved: say it
+  before the order when the source has them.
 - **List the source person's tattoos, scars and jewellery** in `source_marks`, by where they are. Tattoos on the arms
   have stayed in the clip without it, and may stay even with it: look at the arms at full size before delivering.
 - **The same clothes, other colours, and no garment named.** `recolour` says positions and colours only ("上身的衣服
@@ -141,6 +150,8 @@ Each of these comes from a remake that failed without it.
 - **The source goes with its own sound** (the lips follow it) and `finish` lays the original track back. A reel with
   a commercial music track goes muted: `"mute_source": true`. When posting, attach the platform's own copy of
   the trending sound.
+- **Show the bill** with the result: `remake.py bill .` lists the video order and, under it, every picture and
+  other call the work used, with what each was charged.
 - **The text comes back:** the same words translated into the country's language, the same place and timing, a
   different style. It never covers the face for longer than a duck or a turn.
 

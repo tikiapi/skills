@@ -50,6 +50,17 @@ Arms, shoulders, hands and legs are clean bare skin: no tattoos, no marks.
 Real photographs, natural skin texture, soft even light, no shadows on the wall. No text, no labels, no logos.
 ```
 
+## Pictures for key frames
+
+A reel that needs key frames ([keyframes](keyframes.md)) takes the character apart instead of one card:
+
+- **face**: one sharp front close-up, head only, neutral. Cut it from the card's big face.
+- **body**: the build in four views **without a head**, already wearing the reel's own clothes in their new colours.
+- **expressions** (optional): four heads in a row, talking, laughing, surprised, a closed-lip smile. Few and large:
+  more than six or eight small panels and the faces start to differ.
+
+The prompts of all three and the finished pictures of one character: [examples/michelle](../examples/michelle/README.md).
+
 ## Check the card before it is used
 
 - Is it the person? Compare the big face with the reference at full size, not as a thumbnail.

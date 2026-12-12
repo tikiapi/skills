@@ -42,6 +42,10 @@ they go into the prompt as written.
 | `place_summary` | no | Picture mode: one Chinese line that ties the pictures into one place ("棕色皮革座椅，米色车顶"). No brand or team names. |
 | `others` | no | `keep` (default): everyone else in video 1 stays as they are. Or one Chinese sentence for another rule. |
 | `moments[]` | no | Chinese lines with whole seconds for a beat the reel is watched for, only when a first clip lost it. |
+| `keyframes[]` | recipe B | Key frames, `{"at": seconds, "image": file}` each: the source's own frame at that second with the person (and the room) already replaced ([keyframes](keyframes.md)). `remake.py keyframes` writes them. With key frames the order is video 1, the key frames in time order, then `face`; `card`, `recolour` and `places` are not sent and not required. |
+| `face` / `body` | recipe B | `face`: a sharp close-up of the character's face, the last picture of a key-frame order and a reference for making the frames. `body`: the build, best without a head and in the reel's clothes; used only to make the frames. |
+| `keyframe_who` / `keyframe_look` / `keyframe_clothes` | no | Plain English for the key-frame picture prompt: who is replaced ("the woman"), what the eye must find on the character ("silver-grey curly hair, black rectangular glasses"), the new colours by position ("a plain sage-green top, navy-blue bottoms"). |
+| `extra_orders` | no | Generation ids of pictures or other calls made for this remake outside the work folder: `remake.py bill` adds them to the bill. |
 | `mute_source` | no | `false` (default): video 1 goes with its own sound and the prompt syncs the lips to it. `true` for a reel with a commercial music track (refused for copyright on a line that took the same reel muted). `finish` lays the source's track back either way. |
 | `task` | no | Left out: the full replacement prompt. `"edit"`: the older "edit video 1" wording (motion 0.84-0.87, but the source person's face stays when she is of the character's type). |
 | `grid` | no | `true` when a reference carries a grid (`remake.py grid`): the prompt says the lines are marks and the clip has none. |
@@ -52,6 +56,8 @@ they go into the prompt as written.
 
 The order body that `dryrun` shows and `order` sends: `images: [card, place…]` (each no larger than the result),
 `videos: [source, with its sound]`, `audios: [voice]` only with a new voice.
+
+With `keyframes`: `images: [key frame…, face]`, `videos: [source, with its sound]`.
 
 `remake.py lint work/` stops a plan without the two pictures or the colours, one picture sent twice, and warns about a
 garment named in `recolour`, a pinned line, brand names.

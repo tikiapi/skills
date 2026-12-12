@@ -64,6 +64,15 @@ keep their cut and change colour. On one reel this gave the character's own face
 source person) at a motion sync of 0.75, where "edit video 1" and "motion reference" prompts gave a face half the
 source person's. Known limits: some of the source person can still show, and her tattoos have stayed. If a line refuses a reference, [SKILL.md](SKILL.md#when-a-line-refuses) says what to change.
 
+## Which reel needs what
+
+A reel whose person is nothing like your character takes one character sheet. A reel whose person is your character's
+own type, or a talking close-up, takes **key frames**: the reel's own frames with your character already in them. How
+to tell, every test behind it with its numbers, and what is still unsolved (the source person's tattoos stay):
+[references/recipes.md](references/recipes.md). How to make the pictures: [character-card](references/character-card.md),
+[keyframes](references/keyframes.md). A full worked set of one character's pictures to copy from:
+[examples/michelle](examples/michelle/README.md).
+
 ## Countries
 
 Ready profiles in [references/geo](./references/geo):

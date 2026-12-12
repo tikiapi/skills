@@ -5,6 +5,10 @@
                                       pictures the order takes (plan "face", "body")
     python remake.py grid   work/ --target source|face|body [--preset light|close|full] [--cols N --rows N --width PX]
                                       a plain grid over a refused reference → work/<name>_grid.png|mp4 (plan "grid": true)
+    python remake.py keyframes work/ [--at 0,1.5,3.5] [--image-model nano-banana-3]
+                                      key frames for a reel where one sheet blends the face: the source's own frame at
+                                      each second (key_src_<t>.png) and, with --image-model, the same frame with the
+                                      character in it (key_<t>.png, one picture order each); writes plan "keyframes"
     python remake.py lint   work/     the plan and its prompt checked for what makes a remake drift (free, no uploads)
     python remake.py dryrun work/     uploads, the exact order and its price; writes dryrun.json, dryrun.md, dryrun.jpg.
                                       Nothing is generated.
@@ -48,6 +52,9 @@ def load(work):
             plan[k] = path(plan[k])
     for pl in plan.get("places") or []:
         pl["image"] = path(pl["image"])
+    for kf in plan.get("keyframes") or []:
+        kf["image"] = path(kf["image"])
+    plan["keyframes"] = sorted(plan.get("keyframes") or [], key=lambda k: k["at"])
     return plan
 
 
@@ -66,6 +73,40 @@ def character_pictures(plan):
         return None
     how = plan.get("character_pictures") or ("sheet" if plan.get("card") else "pair")
     return [plan["card"]] if how == "sheet" else [plan["face"], plan["body"]]
+
+
+def sent_pictures(plan):
+    """Every picture of the order, in the order it is sent. With "keyframes": the key frames by time, then the face
+    close-up if the plan has one. Without: the character's pictures, then the places."""
+    if plan.get("keyframes"):
+        return [k["image"] for k in plan["keyframes"]] + ([plan["face"]] if plan.get("face") else [])
+    return (character_pictures(plan) or []) + [p["image"] for p in plan.get("places") or []]
+
+
+def keyframe_prompt(plan):
+    """The order with key frames (2026-12-12, the reel where the source woman was the character's own type: motion sync
+    0.84 and the character's face 0.71, against 0.75 / 0.67 with one sheet and 0.59 / 0.62 with a skeleton video).
+    Each key frame is the source's own frame at that second with the person, and the place, already replaced. The
+    pictures carry the look and the poses; the prompt names no action at all (an action written in words is acted out
+    on top of the source's own)."""
+    ks = plan["keyframes"]
+    n = len(ks)
+    times = "、".join(f"{fmt(k['at'])}秒" for k in ks)
+    lines = ["对视频1做人物替换编辑（Character swap edit of @视频1）：成片的时长、镜头、取景和节奏与视频1完全一致。",
+             f"图片1到图片{n}按顺序是关键帧，对应的时间是：{times}。每一张关键帧就是视频1在那一刻的画面，只是人物和房间已经替换好了。"
+             f"整段视频从头到尾都是关键帧里的这个人物、这身衣服和这个场景。"
+             + (f"图片{n + 1}是这个人物的面部特写。" if plan.get("face") else ""),
+             "图片只提供人物的外貌、衣服和场景。视频1提供动作、表情、手势、节奏、互动、运镜和取景。"
+             "尽可能忠实地保留视频1的原始表演，时间与视频1对齐，不要加入新的动作和新的场景元素。"]
+    others = plan.get("others")
+    if others:
+        lines.append("视频1中的其他人保持不变。" if others == "keep" else others.rstrip("。") + "。")
+    if plan.get("voice"):
+        lines.append("声音使用音频1，保持不变；口型跟随音频1。")
+    elif keeps_sound(plan):
+        lines.append("保留视频1的原始声音，人物的口型与视频1中的说话声逐字同步。")
+    lines.append(plan.get("look_line") or "真实手机实拍质感，自然光，画面中没有字幕和文字。")
+    return "\n".join(lines)
 
 
 def keeps_sound(plan):
@@ -133,6 +174,8 @@ def build_prompt(plan):
     look = f"、{ch['look']}都与图片1一致" if ch.get("look") else "都与图片1一致"
     if plan.get("prompt"):
         return plan["prompt"]
+    if plan.get("keyframes"):
+        return keyframe_prompt(plan)
     if plan.get("task") == "motion":
         return motion_prompt(plan, who, look, places)
     if plan.get("task") != "edit":   # the default since 2026-12-12; "edit" keeps the older wording below
@@ -197,13 +240,24 @@ def lint(plan, prompt, work=None):
     """What goes wrong before a cent is spent, each one seen on a paid clip. Returns (errors, warnings)."""
     err, warn = [], []
     places = plan.get("places") or []
+    keys = plan.get("keyframes") or []
     how = plan.get("character_pictures") or ("sheet" if plan.get("card") else "pair")
-    for k in (("card",) if how == "sheet" else ("face", "body")):
+    for k in (() if keys else ("card",) if how == "sheet" else ("face", "body")):
         if not plan.get(k):
             err.append(f"the plan has no \"{k}\": the character goes as one sheet (\"card\", see references/character-card.md) "
                        f"or, with \"character_pictures\": \"pair\", as a head close-up and a full-length view "
                        f"(`remake.py card` cuts both from a sheet)")
-    files = ([plan.get("card")] if how == "sheet" else [plan.get("face"), plan.get("body")]) + [p["image"] for p in places]
+    files = sent_pictures(plan) if keys else (
+        [plan.get("card")] if how == "sheet" else [plan.get("face"), plan.get("body")]) + [p["image"] for p in places]
+    if keys:
+        for k in keys:
+            if not k["image"].startswith("http") and not os.path.exists(k["image"]):
+                err.append(f"key frame {os.path.basename(k['image'])} isn't there: make it first (`remake.py keyframes`)")
+        if len(keys) < 2:
+            warn.append("one key frame only: it works as a first frame. A talking close-up needs one every 1-2 s")
+        gaps = [round(b["at"] - a["at"], 1) for a, b in zip(keys, keys[1:])]
+        if gaps and max(gaps) > 3.5:
+            warn.append(f"{max(gaps)} s between two key frames: put one where a gesture starts or ends in that stretch")
     seen = {}
     for i, f in enumerate(files):
         if not f or f.startswith("http") or not os.path.exists(f):
@@ -218,7 +272,9 @@ def lint(plan, prompt, work=None):
             w, h = Image.open(f).size
             if not 0.4 <= w / h <= 2.5:
                 err.append(f"image {i + 1} is {w}x{h}: the model takes pictures 0.4 to 2.5 wide for their height; pad or crop it")
-    if not plan.get("recolour"):
+    if keys:
+        pass   # the key frames already wear the clothes in their new colours and stand in the new place
+    elif not plan.get("recolour"):
         err.append("the plan has no \"recolour\": the new colours, by position (\"上身的衣服改为藏青色，下身的衣服改为卡其色\")")
     elif re.search(r"[A-Za-z]{3,}", plan["recolour"] + (plan.get("source_person") or "")):
         warn.append("recolour / source_person are not in Chinese: the tested prompt is Chinese throughout")
@@ -228,7 +284,7 @@ def lint(plan, prompt, work=None):
                         f"drawn as shorts and broke the reel's joke")
             break
     mode = plan.get("place_mode") or "picture"
-    if mode == "picture" and not places:
+    if mode == "picture" and not places and not keys:
         err.append("the plan has no places[]: draw the place as a strict restyle of the source's own frame (`place.py make`), "
                    "one picture per camera angle. This is the mode that kept the motion 1:1 (sync 0.84)")
     if mode == "prompt":
@@ -242,6 +298,9 @@ def lint(plan, prompt, work=None):
     if not plan.get("source_marks"):
         warn.append("no \"source_marks\": look at the source person's bare skin first. Tattoos, scars and jewellery stay on "
                     "the new person unless the prompt names where they are (\"右前臂内侧有纹身\"), and may stay even then")
+    if keys:
+        warn.append("key frames don't remove the source person's tattoos and jewellery: on the paid run small wrist and "
+                    "forearm tattoos stayed although every key frame had clean arms. Not solved yet")
     if plan.get("line"):
         warn.append("the plan pins a line: leave it out, the server picks the cheapest line that takes this order")
     try:
@@ -305,7 +364,7 @@ def limits(plan):
         bad.append(f"{model} has no {plan.get('resolution', '720p')}: {c.get('resolutions')}")
     if plan.get("aspect_ratio", "9:16") not in (c.get("aspect_ratios") or [plan.get("aspect_ratio", "9:16")]):
         bad.append(f"{model} has no {plan.get('aspect_ratio', '9:16')}: {c.get('aspect_ratios')}")
-    n_img = 2 + len(plan.get("places") or [])
+    n_img = len(sent_pictures(plan))
     if n_img > (c.get("max_reference_images") or 0):
         bad.append(f"{n_img} pictures, {model} takes {c.get('max_reference_images')}")
     if "reference" not in (c.get("image_modes") or ["reference"]):
@@ -361,7 +420,7 @@ def dryrun(work):
     if bad:
         raise SystemExit("The plan doesn't fit the model:\n- " + "\n- ".join(bad))
     side = {"480p": 854, "720p": 1280, "1080p": 1920}.get(plan.get("resolution", "720p"), 1280)
-    pictures = (character_pictures(plan) or []) + [p["image"] for p in plan.get("places") or []]
+    pictures = sent_pictures(plan)
     if plan.get("pictures"):   # a test of another picture set: the plan lists the files itself, in order
         pictures = [os.path.join(work, f) for f in plan["pictures"]]
     with_sound = keeps_sound(plan)
@@ -390,16 +449,26 @@ def dryrun(work):
     md = [f"# Dry run — {time.strftime('%Y-%m-%d %H:%M')}", "",
           f"- model `{body['model']}`, {body['resolution']}, {body['aspect_ratio']}, {body['duration']} s; no line pinned: "
           f"the server goes from the cheapest line that takes the order",
-          f"- place: by {mode}",
+          "- place: in the key frames" if plan.get("keyframes") else f"- place: by {mode}",
           f"- video 1: {os.path.basename(plan['source'])} ({duration(plan['source']):.2f} s"
           + (", with its own sound)" if with_sound else ", sent muted; `finish` lays the source's sound back)")]
     chars = character_pictures(plan) or []
-    md += [f"- image {i + 1}: {os.path.basename(f)} (the character{'' if len(chars) == 1 else ', face' if i == 0 else ', full length'})"
-           for i, f in enumerate(chars)]
-    md += [f"- image {i + 1 + len(chars)}: {os.path.basename(p['image'])} (place)" for i, p in enumerate(plan.get("places") or [])]
+    if plan.get("pictures"):
+        md += [f"- image {i + 1}: {os.path.basename(f)}" for i, f in enumerate(pictures)]
+    elif plan.get("keyframes"):
+        md += [f"- image {i + 1}: {os.path.basename(k['image'])} (key frame at {fmt(k['at'])} s)" for i, k in enumerate(plan["keyframes"])]
+        if plan.get("face"):
+            md.append(f"- image {len(plan['keyframes']) + 1}: {os.path.basename(plan['face'])} (the character's face)")
+    else:
+        md += [f"- image {i + 1}: {os.path.basename(f)} (the character{'' if len(chars) == 1 else ', face' if i == 0 else ', full length'})"
+               for i, f in enumerate(chars)]
+        md += [f"- image {i + 1 + len(chars)}: {os.path.basename(p['image'])} (place)" for i, p in enumerate(plan.get("places") or [])]
     if plan.get("voice"):
         md.append(f"- audio 1: {os.path.basename(plan['voice'])} (new voice)")
     md += [f"- price: {json.dumps(money)}"]
+    if plan.get("keyframes"):
+        md += ["- look at every key frame at full size before the order: whole arms, five fingers, the pose of the source's "
+               "frame, the same person and the same room in all of them"]
     if warnings:
         md += ["", "## Look at these first", ""] + [f"- {w}" for w in warnings]
     md += ["", "## Prompt", "", "```text", body["prompt"], "```", "",
@@ -835,9 +904,131 @@ def read_text(work, box, vlm, dark=False, style="label"):
     print(json.dumps({"text": out, "blocks": blocks, "cost": cost}, ensure_ascii=False, indent=1))
 
 
+def bill(work):
+    """What the remake cost: the video order first, then everything else the work used (place pictures, a character
+    card, text reading), each with its model, what it is, and what was charged. Reads every *.jsonl order record in the
+    folder (orders.jsonl is the video; plan "extra_orders" adds ids made elsewhere) and asks the service for each one:
+    a refused or failed order shows as 0."""
+    plan = load(work)
+    seen, rows = set(), []
+    names = sorted(f for f in os.listdir(work) if f.endswith(".jsonl"))
+    names.sort(key=lambda f: f != "orders.jsonl")   # the video first
+    for name in names:
+        for line in open(os.path.join(work, name), encoding="utf-8"):
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if rec.get("id") and rec["id"] not in seen:
+                seen.add(rec["id"])
+                rows.append((name, rec.get("label") or "", rec["id"]))
+    for gid in plan.get("extra_orders") or []:
+        if gid not in seen:
+            seen.add(gid)
+            rows.append(("extra", "", gid))
+    main_done, lines, total = False, [], 0.0
+    for name, label, gid in rows:
+        try:
+            g = tiki.call("GET", f"/generations/{gid}")
+        except SystemExit as e:
+            lines.append(("other", f"{gid}: {str(e)[:80]}", 0.0))
+            continue
+        charged = float(g.get("charged") or 0)
+        total += charged
+        what = {"video": "video", "image": "picture", "audio": "sound", "text": "text"}.get(g.get("kind"), g.get("kind") or "")
+        i = g.get("input") or {}
+        shape = " ".join(str(v) for v in (i.get("duration") and f"{i['duration']} s", i.get("resolution")) if v)
+        is_main = name == "orders.jsonl" and g.get("kind") == "video" and g.get("status") == "succeeded" and not main_done
+        main_done = main_done or is_main
+        lines.append(("main" if is_main else "other",
+                      f"{g.get('model')} · {what}{' · ' + shape if shape else ''}{' · ' + label if label else ''} · {g.get('status')}", charged))
+    md = [f"# Bill — {os.path.basename(os.path.abspath(work))}", "", "## The order", ""]
+    md += [f"- {t}: ${c:.2f}" for k, t, c in lines if k == "main"] or ["- no delivered video yet"]
+    rest = [(t, c) for k, t, c in lines if k != "main"]
+    if rest:
+        md += ["", "## What else the work used", ""] + [f"- {t}: ${c:.3f}".rstrip("0").rstrip(".") if c else f"- {t}: $0" for t, c in rest]
+        md += ["", f"Other spend: ${sum(c for _, c in rest):.2f}"]
+    md += ["", f"**Total: ${total:.2f}**"]
+    open(os.path.join(work, "bill.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
+    print("\n".join(md))
+
+
+KEYFRAME_PICTURE = (
+    "Image 1 is one frame of a phone video. Make exactly the same frame with another person in it: replace {who} of "
+    "image 1 completely with the person of {refs}, and change nothing else about the shot. Image 2 is the new person's "
+    "face: exactly this face, this hair, these glasses if there are any, this skin.{body} {look}The new person is in "
+    "exactly the pose of the person in image 1: the same position and size in the frame, the same lean and head tilt, "
+    "the same arms, hands and fingers in the same places, the same open or closed mouth and the same expression of the "
+    "moment, the same camera framing. {clothes} Nothing of the person of image 1 stays: not the face, the hair, the "
+    "build, the jewellery or the tattoos. Both arms are whole natural arms with complete hands and five fingers each; "
+    "an arm that leaves the picture simply goes out through the edge and is never cut short, blurred or ending in a "
+    "stump. Clean bare skin, no tattoos anywhere. {place} No blurred band, caption or logo anywhere in the picture. A "
+    "real unedited phone video frame, natural light, natural skin texture, no text.")
+
+
+def keyframe_picture_prompt(plan):
+    """The words for one key frame: the source's own frame with only the person (and the place) replaced. In English:
+    the three picture models were tried with this text. plan "keyframe_look" says what the eye must find (hair, glasses,
+    build) and "keyframe_clothes" the new colours; both are plain English."""
+    body = bool(plan.get("body"))
+    place = (plan.get("places") or [{}])[0].get("image")
+    n_place = 3 + (1 if body else 0)
+    return KEYFRAME_PICTURE.format(
+        who=plan.get("keyframe_who") or "the person",
+        refs="images 2 and 3" if body else "image 2",
+        body=" Image 3 is the new person's body: this build and these proportions." if body else "",
+        look=(plan["keyframe_look"].rstrip(". ") + ". ") if plan.get("keyframe_look") else "",
+        clothes=("The clothes are the garments of image 1, the same cut, length and bare skin, in new colours: "
+                 + plan["keyframe_clothes"].rstrip(". ") + ".") if plan.get("keyframe_clothes") else
+                "The clothes are the garments of image 1 with the same cut, length and bare skin.",
+        place=(f"The room becomes the place of image {n_place}, seen from the same camera position as the room in image 1, "
+               f"every surface where it is in image 1." if place else "The room stays exactly as it is in image 1."))
+
+
+def keyframes(work, at, image_model=None, resolution=None):
+    """Key frames for the order. Cuts the source's frame at each second of `at` (key_src_<t>.png). With an image model:
+    orders the same frame with the character in it (key_<t>.png) from the source frame, plan "face", plan "body" and
+    the first place picture, one order per frame, recorded in keyframes_orders.jsonl, and writes "keyframes" into
+    plan.json. Without a model: only the frames and the picture prompt, to make the pictures any other way."""
+    plan = load(work)
+    raw = json.load(open(os.path.join(work, "plan.json"), encoding="utf-8"))
+    times = [float(t) for t in at.split(",")] if at else [float(k["at"]) for k in plan.get("keyframes") or []]
+    if not times:
+        end = clip_seconds(plan["source"])
+        times = [round(t * 2.0, 1) for t in range(int(end // 2) + 1) if t * 2.0 < end - 0.2]
+    prompt = keyframe_picture_prompt(plan)
+    open(os.path.join(work, "keyframe_prompt.txt"), "w", encoding="utf-8").write(prompt + "\n")
+    done = []
+    refs = None
+    for t in times:
+        src = os.path.join(work, f"key_src_{fmt(t)}.png")
+        frame(plan["source"], t, src)
+        out = os.path.join(work, f"key_{fmt(t)}.png")
+        if image_model and not os.path.exists(out):
+            if not plan.get("face"):
+                raise SystemExit("key frames need plan \"face\": a close-up of the character's face (references/character-card.md)")
+            if refs is None:
+                place = (plan.get("places") or [{}])[0].get("image")
+                refs = [cached_upload(work, f) for f in (plan["face"], plan.get("body"), place) if f]
+            res = resolution or ("1K" if image_model.startswith("gpt-image") else "2K")
+            tiki.generate({"model": image_model, "resolution": res, "aspect_ratio": plan.get("aspect_ratio", "9:16"),
+                           "prompt": prompt, "images": [cached_upload(work, src)] + refs},
+                          out, os.path.join(work, "keyframes_orders.jsonl"))
+        if os.path.exists(out):
+            done.append({"at": t, "image": os.path.basename(out)})
+    if done:
+        raw["keyframes"] = done
+        json.dump(raw, open(os.path.join(work, "plan.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(json.dumps({"source_frames": [f"key_src_{fmt(t)}.png" for t in times], "keyframes": done,
+                      "picture_prompt": "keyframe_prompt.txt",
+                      "next": "look at every key frame at full size next to its source frame, then `remake.py dryrun`"
+                              if done else "make key_<t>.png for each source frame (the prompt is in keyframe_prompt.txt), "
+                                           "or run again with --image-model"}, ensure_ascii=False))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["prompt", "card", "grid", "lint", "dryrun", "text", "order", "finish", "check"])
+    ap.add_argument("mode", choices=["prompt", "card", "grid", "keyframes", "lint", "dryrun", "text", "order", "finish", "check", "bill"])
     ap.add_argument("work")
     ap.add_argument("--vlm", help="a text model on TikiAPI that reads images (check, text)")
     ap.add_argument("--box", help="text: x0,y0,x1,y1 of the caption in source pixels (erase_text.py find prints it)")
@@ -850,8 +1041,14 @@ def main():
     ap.add_argument("--opacity", type=float, default=1.0)
     ap.add_argument("--dark", action="store_true", help="text: dark letters instead of white")
     ap.add_argument("--style", default="label", help="text: label | outline | shadow | plain-dark, unlike the source's")
+    ap.add_argument("--at", help="keyframes: the seconds to cut, comma-separated (0,1.5,3.5); default one every 2 s")
+    ap.add_argument("--image-model", help="keyframes: the picture model that puts the character into each frame "
+                                          "(nano-banana-3, gpt-image-2.6-sunburst, seedream-5.5)")
+    ap.add_argument("--image-resolution", help="keyframes: the picture size (default 2K, 1K for gpt-image)")
     a = ap.parse_args()
-    if a.mode == "prompt":
+    if a.mode == "keyframes":
+        keyframes(a.work, a.at, a.image_model, a.image_resolution)
+    elif a.mode == "prompt":
         print(build_prompt(load(a.work)))
     elif a.mode == "card":
         card_split(a.work)
@@ -872,6 +1069,8 @@ def main():
         order(a.work)
     elif a.mode == "finish":
         finish(a.work)
+    elif a.mode == "bill":
+        bill(a.work)
     else:
         check(a.work, a.vlm)
 

@@ -1,0 +1,24 @@
+{
+ "source": "src.mp4",
+ "geo": "us",
+ "face": "face.jpg",
+ "body": "body.jpg",
+ "places": [{"image": "place.jpg"}],
+ "keyframe_who": "the woman",
+ "keyframe_look": "She has silver-grey curly shoulder-length hair and black rectangular glasses, a large bust",
+ "keyframe_clothes": "a plain sage-green top with no print, navy-blue bottoms",
+ "keyframes": [
+  {"at": 0, "image": "key_0.jpg"},
+  {"at": 1.5, "image": "key_1.5.jpg"},
+  {"at": 3.5, "image": "key_3.5.jpg"},
+  {"at": 6.5, "image": "key_6.5.jpg"},
+  {"at": 8, "image": "key_8.jpg"},
+  {"at": 9, "image": "key_9.jpg"},
+  {"at": 10, "image": "key_10.jpg"},
+  {"at": 14.5, "image": "key_14.5.jpg"}
+ ],
+ "model": "seedance-2.5",
+ "resolution": "720p",
+ "aspect_ratio": "9:16",
+ "final_sound": "source"
+}

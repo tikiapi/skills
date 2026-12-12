@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0 (2026-12-12)
+
+`tikiapi-reel-remake`, after eight paid clips of one hard reel and a look at how others swap characters:
+
+- **Key frames** (`remake.py keyframes`, plan `keyframes`): the source's own frame at chosen seconds with the
+  character already in it, sent with their seconds next to the source video. On the reel whose source woman was the
+  character's own type this gave motion 0.84 and the character's face 0.71 / 0.40, where one sheet gave 0.75 and
+  0.67 / 0.52. The command cuts the frames and can order the pictures on a model of your choice.
+- **`references/recipes.md`**: which recipe a reel needs (one sheet or key frames), three questions to tell, and every
+  test with its numbers, including what did not work: a muted source, a place in words, a depth map, a skeleton
+  video, a first frame drawn from scratch, prohibitions in the prompt.
+- **`references/keyframes.md`**: which seconds, the picture prompt, three picture models compared, the checks.
+- **`examples/michelle/`**: one character's full set (card, face, expressions, headless body, place, eight key
+  frames, the plan) with the prompt of each picture; the same files on cdn.tikiapi.com.
+- `remake.py bill`: the video order first, then every picture and other call of the work, each with its price.
+- Known limit, unchanged: the source person's tattoos and jewellery stay in the clip.
+
 ## 0.5.0 (2026-12-12)
 
 `tikiapi-reel-remake`, after five paid clips of one reel measured for whose face they have:
