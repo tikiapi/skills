@@ -12,8 +12,7 @@ they go into the prompt as written.
   "original": "src.mp4",
   "source": "clean.mp4",
   "card": "card.png",
-  "face": "face.png",
-  "body": "body.png",
+  "source_marks": ["右前臂内侧和手腕上有纹身"],
   "geo": "us",
   "source_person": "视频1中的女人",
   "character": {"name": "Grace", "look": "灰金色卷发和黑框眼镜"},
@@ -30,9 +29,10 @@ they go into the prompt as written.
 | Field | Needed | What it is |
 |---|---|---|
 | `original` | no | The downloaded reel, untouched: the side-by-side and the sound laid back by `finish`. Defaults to `source`. |
-| `source` | yes | The reel with its burned-in text erased. This is video 1. It is sent **muted** (see `mute_source`). |
-| `face`, `body` | yes | The character as two pictures: a sharp head close-up and one full-length view. Never a sheet of several views: the model's own guide advises against it, and a sheet gave a face half the source person's. `remake.py card` cuts both from a sheet given as `card`. |
-| `card` | no | A character sheet, only as the input of `remake.py card`. |
+| `source` | yes | The reel with its burned-in text erased. This is video 1. It is sent with its own sound (see `mute_source`). |
+| `card` | yes | The character card: one sheet, the face large, the body full length with bare clean arms ([character-card](character-card.md)). Image 1. |
+| `character_pictures` | no | `"sheet"` (default with a `card`) or `"pair"`: a head close-up `face` and a full-length `body` as images 1 and 2 (`remake.py card` cuts them from the card). |
+| `source_marks` | no | Where the source person has tattoos, scars or jewellery on bare skin, in Chinese, one string each ("右前臂内侧和手腕上有纹身"). The prompt names each place as clean skin. Tattoos have stayed without it. |
 | `geo` / `country` | no | The country the place must read as: a code (`us`, `gb`, `de`, `fr`, `es`, `mx`, `br`) or `country` in Chinese for any other. Default `us`. |
 | `source_person` | yes | Who is replaced, by position and look, never by clothes: "视频1中的女人", "视频1中左边的男人". |
 | `character.look` | no | Two or three marks that must hold, in Chinese: hair, glasses. Keep the character's glasses: they are the strongest mark. |
@@ -42,15 +42,16 @@ they go into the prompt as written.
 | `place_summary` | no | Picture mode: one Chinese line that ties the pictures into one place ("棕色皮革座椅，米色车顶"). No brand or team names. |
 | `others` | no | `keep` (default): everyone else in video 1 stays as they are. Or one Chinese sentence for another rule. |
 | `moments[]` | no | Chinese lines with whole seconds for a beat the reel is watched for, only when a first clip lost it. |
-| `mute_source` | no | `true` (default): video 1 goes without sound and `finish` lays the source's track back. A commercial track inside the video was refused for copyright on a line that took the same reel muted. `false` for a reel whose speech the model must hear. |
+| `mute_source` | no | `false` (default): video 1 goes with its own sound and the prompt syncs the lips to it. `true` for a reel with a commercial music track (refused for copyright on a line that took the same reel muted). `finish` lays the source's track back either way. |
+| `task` | no | Left out: the full replacement prompt. `"edit"`: the older "edit video 1" wording (motion 0.84-0.87, but the source person's face stays when she is of the character's type). |
 | `grid` | no | `true` when a reference carries a grid (`remake.py grid`): the prompt says the lines are marks and the clip has none. |
 | `voice` | only for new speech | A new voice track: sent as audio 1, and the clip's own sound is kept. |
 | `model` / `resolution` / `aspect_ratio` / `duration` | no | Order settings. No line is pinned: the server goes from the cheapest line that takes the order. |
 | `text` | no | `overlay_text.py` blocks that `finish` burns on top. |
 | `final_sound` | no | `source` (default) or `result` (default with a `voice`). |
 
-The order body that `dryrun` shows and `order` sends: `images: [face, body, place…]` (each no larger than the result),
-`videos: [source, muted]`, `audios: [voice]` only with a new voice.
+The order body that `dryrun` shows and `order` sends: `images: [card, place…]` (each no larger than the result),
+`videos: [source, with its sound]`, `audios: [voice]` only with a new voice.
 
 `remake.py lint work/` stops a plan without the two pictures or the colours, one picture sent twice, and warns about a
 garment named in `recolour`, a pinned line, brand names.

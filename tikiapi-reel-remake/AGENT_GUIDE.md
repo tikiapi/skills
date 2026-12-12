@@ -87,8 +87,8 @@ scripts are in `tikiapi-reel-remake/scripts/`; call them with the full path.
 
 ## 5. What you need from the person
 
-1. **The character:** a sharp head close-up and one full-length picture of the same person; a character sheet works
-   too (`remake.py card` cuts the two pictures out of it). Their own face, an invented person, or someone who agreed;
+1. **The character:** one character card: the face large, the body full length with bare clean arms
+   (`references/character-card.md` says how to draw it and with which model). Their own face, an invented person, or someone who agreed;
    never a celebrity or a stranger. No pictures yet: make them with the `tikiapi-character` skill (a few image
    generations; show the price first).
 2. **The reel:** a link or the file. `python3 -m yt_dlp -o "src.%(ext)s" "<link>"`. If Instagram refuses (it often
@@ -108,7 +108,7 @@ The order of work, with the stops where the person decides:
 |---|---|---|
 | Read the reel | `python3 $S/reel_prep.py src.mp4 prep` | Tell the person why it works, who is in it, what each one wears and which moments must stay |
 | Erase burned-in text | `erase_text.py find` → `erase … --box` | |
-| The character's two pictures | `remake.py card .` (from a sheet) | Look at `face.png` and `body.png` |
+| The character card | `references/character-card.md` | Is it the person, at full size? Skin no older, arms clean |
 | The plan | `plan.json`: who is replaced, the new colours, the place mode | |
 | A place picture (only for "clearly another place") | `place.py pick --geo us --work .` → `place.py make …` | Show `place_compare.jpg`: every outline where the source has it? |
 | The text | `remake.py text . --box … --vlm <model>` | |
@@ -124,10 +124,12 @@ where the order runs: the service sends it to the cheapest place that takes it a
 
 Each of these comes from a remake that failed without it.
 
-- **The order is an edit of the source**, written by `remake.py` in Chinese. Don't rewrite the prompt by hand into
-  "video 1 is a motion reference": that re-shoots the scene and gives a face half the source person's.
-- **The character is two pictures**, head and full length. Never a sheet of several views. Keep their glasses and
-  hair as they are.
+- **The order is a full replacement of the person**, written by `remake.py` in Chinese: nothing of the source
+  person's face, hair or build stays, the whole person is made again. Don't rewrite it by hand into "edit video 1" or
+  "video 1 is a motion reference": both gave a face half the source person's.
+- **The character is one card**, the face large on it. Keep their glasses and hair as they are.
+- **List the source person's tattoos, scars and jewellery** in `source_marks`, by where they are. Tattoos on the arms
+  have stayed in the clip without it, and may stay even with it: look at the arms at full size before delivering.
 - **The same clothes, other colours, and no garment named.** `recolour` says positions and colours only ("上身的衣服
   改为藏青色，下身的衣服改为卡其色"). A skirt called "shorts" comes back as shorts and can break the reel's joke.
 - **Name nothing that stays the same**: other people, objects, the action. What isn't named is kept.
@@ -136,7 +138,8 @@ Each of these comes from a remake that failed without it.
 - **1:1 or nothing.** `check` measures the motion sync (below 0.5: re-played, a fail) and whose face it is (closer to
   the character than to the source person). Never judge the remake alone; always next to the source (`compare.mp4`,
   `check_sheet.jpg`).
-- **The source goes muted** and its sound is laid back by `finish`. When posting, attach the platform's own copy of
+- **The source goes with its own sound** (the lips follow it) and `finish` lays the original track back. A reel with
+  a commercial music track goes muted: `"mute_source": true`. When posting, attach the platform's own copy of
   the trending sound.
 - **The text comes back:** the same words translated into the country's language, the same place and timing, a
   different style. It never covers the face for longer than a duck or a turn.
@@ -150,14 +153,15 @@ changes an order by itself.
 |---|---|
 | `invalid_api_key` | The person sets `TIKIAPI_KEY` again; restart the agent |
 | Not enough balance | The person tops up at https://tikiapi.com/dashboard/billing |
-| `lint` or the dry run stops | Do what it says: the two pictures, the colours, a picture's shape, the length |
+| `lint` or the dry run stops | Do what it says: the card, the colours, a picture's shape, the length |
 | Refused: a real person in a reference | Order again as is once. Still refused, and the person in that reference is drawn, AI-made or replaced in the result: `remake.py grid . --target source` (or `face`, `body`), point the plan at the new file, set `"grid": true` |
 | Refused: the content of the video or the prompt | Trim the seconds that draw the refusal, or say in `others` what plain thing a mask, logo or character becomes |
 | Refused: a brand, film or character | Take the name out of the plan's words |
-| Refused: the sound | Only with a `voice`: try another voice file. The source's own sound is never sent |
+| Refused: the sound | Set `"mute_source": true` and order again; with a `voice`, try another voice file |
 | Timed out, unavailable, "didn't deliver" | Not the order's fault. Order again |
 | `queued` / `running` for a long time | It is not failed. Run `order` again later: it resumes the same order |
-| The face is not the character's (`identity`) | Sharper head close-up; keep the glasses; never a sheet |
+| The face is not the character's (`identity`) | A card with a larger, sharper face; keep the glasses; keep the source's sound on; don't soften the prompt's list of what must not stay |
+| A tattoo or mark of the source person stayed | Name where it is in `source_marks` and order again; no proven fix yet |
 | The sync is below 0.5 | Don't deliver. With a place picture: redraw it on the source's frame, or use the place by prompt |
 | A garment or object changed | It was named in the plan: take the name out |
 | Instagram won't download | Ask for the file |

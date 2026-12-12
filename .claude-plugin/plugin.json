@@ -1,6 +1,6 @@
 {
   "name": "tikiapi",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "TikiAPI skills for images, video and sound: generation with live prices, consistent characters and locations, a Seedance director, motion transfer from a reference video, viral reels remade for US or any country's traffic, story bibles, launch videos, ad videos end to end, ad scripts, audience tests and colour looks. Uses the TikiAPI MCP server or REST API with your key from TIKIAPI_KEY.",
   "author": {
     "name": "TikiAPI",

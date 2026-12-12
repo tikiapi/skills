@@ -17,8 +17,8 @@ license: MIT
 A reel that already went viral is a tested script. Remake it in **one order**, as an edit of the original: your
 character instead of the person, the same clothes in other colours, a place that reads as the target country, and
 every motion, face, cut and beat where the source has it. No face-swap chains, no frame-by-frame stages, no splices.
-The person comes from two pictures of the character; the place from one general instruction or from a picture; the
-sound is the source's own, laid back at the end.
+The person comes from one character card; the place from a picture; the sound is the source's own: the model hears
+it for the lips, and the original track is laid back at the end.
 
 Calls follow the `tikiapi-generate` skill: the key from `TIKIAPI_KEY` (never printed), the price before the order, one
 paid clip at a time. Scripts are in `scripts/`; they need Python 3.10+ with numpy and Pillow, and ffmpeg.
@@ -27,7 +27,7 @@ paid clip at a time. Scripts are in `scripts/`; they need Python 3.10+ with nump
 |---|---|---|
 | 1. Read the reel | `reel_prep.py` | free |
 | 2. Erase burned-in text | `erase_text.py find` / `erase` | free |
-| 3. The plan: the character's two pictures, the colours, the place mode | `remake.py card`, `plan.json` ([plan-format](references/plan-format.md)); `place.py` only for a place by picture | free; two image edits per place picture |
+| 3. The plan: the character card, the colours, the source person's marks, the place | [character-card](references/character-card.md), `plan.json` ([plan-format](references/plan-format.md)), `place.py` | free; two image edits per place picture |
 | 4. Lint and dry run | `remake.py lint`, `remake.py dryrun` | free (the plan's gaps, limits, uploads, price) |
 | 5. Order | `remake.py order` | the video |
 | 6. Finish and check | `remake.py finish` / `check` | free (`--vlm`: under a cent) |
@@ -80,22 +80,37 @@ python scripts/erase_text.py erase source.mp4 work/clean.mp4 --box x0,y0,x1,y1
 
 `find` looks for pixels that stay still while the video moves, so it works for any language and any font
 (`--dark` for black text). Check `find.jpg`, then erase. A soft smear is fine because the place is redrawn anyway; no
-letter may be left, or the model copies it. Trim the source to what you need: its seconds are billed.
+letter may be left, or the model copies it. Trim the source to what you need.
 
 ## 3. The plan: who, what colours, which place mode
 
-The order is a video **edit**: "edit video 1: replace the person with the person of images 1 and 2, restage the
-place, change only the colours of the clothes, keep every motion". Seedance picks the task by the prompt's words. An
-edit keeps this very video and changes what is named; a prompt that calls video 1 "the motion reference" re-shoots the
-scene loosely and draws a face half the source person's. `remake.py` writes the edit prompt, in Chinese, from
-`work/plan.json` ([plan-format](references/plan-format.md)); write the plan's own words in Chinese.
+The order is a **full replacement of the person**: "replace the woman of video 1 completely with the person of image
+1; nothing of her face, hair or build stays; this is not a face swap, the whole person is made again; keep the
+video's own sound and sync the lips to it; keep every motion; the same clothes in other colours; the place is image
+2". `remake.py` writes it, in Chinese, from `work/plan.json` ([plan-format](references/plan-format.md)); write the
+plan's own words in Chinese.
 
-**The character is two pictures**: a sharp head close-up (`face`) and one full-length view (`body`). Never a sheet of
-several views: the model's guide advises against it and the face blends. From a sheet:
+What the tests on one reel showed (five paid clips, 2026-12-12), and what they did not:
 
-```bash
-python scripts/remake.py card work/        # plan "card" → work/face.png + work/body.png; look at both
-```
+| Order | Motion sync | Face to the card / to the source person |
+|---|---|---|
+| "Edit video 1", two pictures, video muted | 0.87 | 0.55 / 0.65: half the source person |
+| "Motion reference only", two pictures, muted | 0.80 | 0.53 / 0.67: half the source person |
+| **Full replacement, one card, video with its sound** | 0.75 | **0.67 / 0.52: the character** |
+
+The source person and the card were 0.2 alike to begin with, so 0.5 to the source still means some of her is left. The
+video carries its person's looks along with the motion: the closer the motion is followed, the more of her stays. Three
+things changed at once in the run that worked (the sound, one card, the list of what must not stay); which one did it
+is not known.
+
+**The character is one card** (`card`): the face large, the body full length with bare clean arms. How to draw it,
+and with which model: [character-card](references/character-card.md). `"character_pictures": "pair"` sends a head
+close-up and a full-length view instead (`remake.py card` cuts them from a sheet).
+
+**The source person's marks** (`source_marks`): look at her bare skin on the contact sheets and list every tattoo,
+scar and piece of jewellery by where it is ("右前臂内侧和手腕上有纹身"). The prompt then names each place as clean skin.
+Known limit: tattoos on the arms stayed in every test clip, with a general ban in the prompt and clean arms on the
+card; naming the places is the next thing to try, not a proven fix. Check the arms at full size in `check`.
 
 Keep the character's glasses and hair as they are: they are what the face is recognised by.
 
@@ -141,14 +156,14 @@ python scripts/remake.py lint work/        # free, no uploads
 python scripts/remake.py dryrun work/      # uploads, the exact order, the price; nothing is generated
 ```
 
-`lint` stops a plan without the two pictures or the colours, a picture outside the model's 0.4–2.5 width-to-height,
+`lint` stops a plan without the card or the colours, a picture outside the model's 0.4–2.5 width-to-height,
 one picture sent twice; it warns about a garment named in `recolour`, brand names, a pinned line. `dryrun` then checks
-the model's limits in the live catalog, sends each picture no larger than the result, sends video 1 **muted**, asks
+the model's limits in the live catalog, sends each picture no larger than the result, sends video 1 **with its sound**, asks
 the price and writes `dryrun.md` and `dryrun.jpg`. Show both to the person.
 
-- **The sound.** Video 1 goes without its sound and `finish` lays the source's own track back. A commercial track
-  inside the video was refused for copyright on a line that then took the same reel muted. Set `mute_source: false`
-  only for a reel whose speech the model must hear.
+- **The sound.** Video 1 goes with its own sound and the prompt asks for lips in sync with it; `finish` then lays the
+  source's own track back over the result. A commercial music track inside the video was refused for copyright on a
+  line that took the same reel muted: for a reel with music set `"mute_source": true`.
 - **No line is pinned.** The server goes from the cheapest line that takes this order to the next. A refusal costs
   nothing.
 - **What the source shows matters.** A reel is a real person in a reference video: some lines refuse that outright,
@@ -162,7 +177,7 @@ not alter an order by itself.
 
 | The refusal says | What to do |
 |---|---|
-| The sound or music didn't pass a copyright check | Already handled: video 1 goes muted and `finish` lays the track back. With a `voice`, try another voice file. |
+| The sound or music didn't pass a copyright check | Set `"mute_source": true`: video 1 goes without sound and `finish` lays the track back. With a `voice`, try another voice file. |
 | A real person in a reference picture or video | Order again as is: the server moves to a line that takes such references. If every line refuses and the person in the picture is drawn, rendered or AI-made (the check errs on the safe side), or is replaced in the result anyway, put a grid over that reference (below). |
 | The content of the video or the prompt | Change what is shown or said: trim the seconds that draw the refusal, reword the action plainly, turn a recognisable mask, logo or character into a plain thing in `others`. |
 | A brand, a film, a character | Take the name out of the prompt; in a place picture keep it small or drop it. |

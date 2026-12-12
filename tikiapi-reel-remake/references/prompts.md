@@ -77,8 +77,9 @@ What each mode gave on one reel (a car, 11 s, the same line):
 Rules that each cost a clip to learn:
 - Name nothing that stays. The clothes are "the same clothes, only the colours change, by position".
 - The place picture lies on the source's frame outline for outline.
-- The character is two pictures, head and full length, never a sheet; keep the glasses.
-- The source goes muted; its sound comes back in `finish`.
+- The character is one card with the face large on it ([character-card](character-card.md)); keep the glasses.
+- The source goes with its own sound, so the lips follow it; muted only for a commercial music track. `finish` lays the original track back.
+- Say what must not stay of the source person: face, hair, build, and each tattoo by where it is.
 - No brand, team or film names in the prompt. A recognisable mask or logo in the source: say what plain thing it becomes.
 
 ## Fixes

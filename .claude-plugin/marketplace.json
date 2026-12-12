@@ -9,7 +9,7 @@
       "name": "tikiapi",
       "source": "./",
       "description": "Images, video and sound through TikiAPI: generation with live prices, consistent characters and locations, a Seedance director, motion transfer, viral reels remade for US or any country's traffic, story bibles, launch videos, ad videos from script to cut, audience tests and colour looks.",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "skills": [
         "./tikiapi-generate",
         "./tikiapi-character",

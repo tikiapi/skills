@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0 (2026-12-12)
+
+`tikiapi-reel-remake`, after five paid clips of one reel measured for whose face they have:
+
+- **The order is a full replacement of the person**: nothing of the source person's face, hair or build stays, "not a
+  face swap, the whole person is made again". On the same reel "edit video 1" and "motion reference" prompts gave a
+  face half the source person's (0.55 / 0.65 and 0.53 / 0.67 to the card / to the source); this one gave the
+  character (0.67 / 0.52) at a motion sync of 0.75.
+- **Video 1 goes with its own sound** and the prompt syncs the lips to it; `"mute_source": true` for a reel with a
+  commercial music track. `finish` still lays the original track back.
+- **The character is one card** (`card`), with a manual: `references/character-card.md` (the layout, the prompt, and
+  the models in the order to try them: Seedream, Nano Banana, GPT Image). `"character_pictures": "pair"` keeps the
+  two-picture form.
+- **`source_marks`**: where the source person has tattoos, scars or jewellery; the prompt names each place as clean
+  skin. Known limit, written into the guide: tattoos stayed in every test clip.
+- A place by picture is the default again: the place by prompt re-played the motion on three reels.
+- The clip is never ordered longer than the source; `order` no longer resumes a place picture's order as the video.
+
 ## 0.4.0 (2026-12-11)
 
 `tikiapi-reel-remake`, rebuilt on what paid remakes showed:

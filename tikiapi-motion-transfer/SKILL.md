@@ -25,7 +25,7 @@ today that is the Seedance 2.x family (for example Seedance 2.5 or Seedance 2.0)
 - `max_reference_images`: the character pictures count here, a saved character's photos included;
 - `max_reference_audios` and `reference_audio_alone`, for a voice track;
 - `min_seconds` / `max_seconds`, `resolutions`, `aspect_ratios`;
-- `pricing`: `with_video_usd` is charged per second over the clip's seconds plus the reference video's seconds.
+- `pricing`: `with_video_usd` is charged per second of the clip; the reference video's own seconds are free, and `max_usd` is the most one clip costs.
 
 A reference video can't go with an opening frame (`first_frame`, `first_last_frame`): the character comes in as a
 reference image, and the model builds the first frame itself.

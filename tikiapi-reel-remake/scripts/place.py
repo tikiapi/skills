@@ -88,7 +88,8 @@ def traces_prompt(p):
 
 def make(work, frame, layout, restyle, model="seedream-5.5", log=DEFAULT_LOG):
     p = json.load(open(os.path.join(work, "place_pick.json"), encoding="utf-8"))
-    rec = os.path.join(work, "orders.jsonl")
+    # The pictures keep their own record: the video order resumes whatever it finds in orders.jsonl.
+    rec = os.path.join(work, "place_orders.jsonl")
     one = os.path.join(work, "place_1.png")
     two = os.path.join(work, "place_2.png")
     if not os.path.exists(one):

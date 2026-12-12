@@ -52,17 +52,17 @@ country.
 |---|---|---|
 | 1. Read the reel: timed contact sheets, sound, loudness, cuts | `reel_prep.py` | free |
 | 2. Find and erase burned-in text in any language | `erase_text.py` | free |
-| 3. The character as two pictures (head, full length); the plan: who, new colours, place by prompt or by picture | `remake.py card`, `plan.json`; `place.py` only for a place by picture | free; two image edits per place picture |
+| 3. The character card; the plan: who, new colours, the source person's marks, the place picture | `references/character-card.md`, `plan.json`, `place.py` | free; two image edits per place picture |
 | 4. Read the on-screen text | `remake.py text` | under a cent |
 | 5. Lint and dry run: the plan's gaps, model limits, uploads, the exact price | `remake.py lint`, `remake.py dryrun` | free |
-| 6. One video order: an edit of the original, sent muted | `remake.py order` | the video |
+| 6. One video order: the person replaced in the original, sent with its sound | `remake.py order` | the video |
 | 7. Finish (full size, text back on) and check against the original | `remake.py finish`, `check` | free |
 
-The order is an **edit of the original**: the person is replaced by your character, the place is restaged, the
-clothes keep their cut and change colour, and everything that isn't named stays, so every duck, turn, gesture and
-face lands at the source's second. On one reel the same line gave a motion sync of 0.84 this way with the character's
-own face; a prompt that only called the original "a motion reference" re-shot the scene and blended the face with the
-source person's. If a line refuses a reference, [SKILL.md](SKILL.md#when-a-line-refuses) says what to change.
+The order **replaces the person in the original**: your character is made again from the card, nothing of the source
+person's face, hair or build is kept, the lips follow the original sound, the place comes from a picture, the clothes
+keep their cut and change colour. On one reel this gave the character's own face (0.67 to the card, 0.52 to the
+source person) at a motion sync of 0.75, where "edit video 1" and "motion reference" prompts gave a face half the
+source person's. Known limits: some of the source person can still show, and her tattoos have stayed. If a line refuses a reference, [SKILL.md](SKILL.md#when-a-line-refuses) says what to change.
 
 ## Countries
 
