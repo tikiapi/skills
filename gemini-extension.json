@@ -1,0 +1,20 @@
+{
+  "name": "tikiapi",
+  "version": "0.6.0",
+  "description": "AI video, images, music and voice from your assistant: Seedance, Nano Banana, GPT Image, Suno and more through the TikiAPI MCP server. Pay per use, the price shown before anything is spent.",
+  "mcpServers": {
+    "tikiapi": {
+      "type": "http",
+      "url": "https://mcp.tikiapi.com/mcp",
+      "headers": { "Authorization": "Bearer ${TIKIAPI_KEY}" }
+    }
+  },
+  "settings": [
+    {
+      "name": "TikiAPI key",
+      "description": "Your API key from tikiapi.com/dashboard/keys (a tk_test_ key is free and returns sample results)",
+      "envVar": "TIKIAPI_KEY",
+      "sensitive": true
+    }
+  ]
+}
