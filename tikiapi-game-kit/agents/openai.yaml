@@ -1,0 +1,4 @@
+interface:
+  display_name: "TikiAPI Game Kit"
+  short_description: "Your game's art, sound and teaser in one style"
+  default_prompt: "Use $tikiapi-game-kit to replace this game's placeholders with art and sound in one style, price first."

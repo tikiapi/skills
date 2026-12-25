@@ -4,7 +4,7 @@ Agent skills for Claude Code, Codex, Cursor and other agents that load Markdown 
 sound with [TikiAPI](https://tikiapi.com) (Seedance, Gemini Omni, Nano Banana, GPT Image, Seedream, Suno and more at
 live prices) and carry the playbooks around them: a viral reel remade for another country's feed, consistent
 characters and locations, a director for Seedance scenes, motion transfer, story bibles for a series, launch videos,
-and a whole ad from the script to the finished cut.
+a game's art and sound in one style, and a whole ad from the script to the finished cut.
 
 ## New: a viral reel, remade for the country you want views from
 
@@ -85,6 +85,7 @@ The skills read the key from `TIKIAPI_KEY` and never print it. To use the MCP se
 | [`tikiapi-audience`](./tikiapi-audience) | Four cold viewers test a script or a cut: a kid of 8, a muted viewer, an audio-only listener and a skeptic |
 | [`tikiapi-look`](./tikiapi-look) | A colour look measured in CIELAB numbers, turned into prompt words and a colour board, then checked on the clip |
 | [`tikiapi-launch-video`](./tikiapi-launch-video) | A project or a website as a 20-second launch video: free motion graphics, or with generated shots, music, an effect and a voice line, priced first |
+| [`tikiapi-game-kit`](./tikiapi-game-kit) | Your game's pictures, sounds, songs, voices and a teaser in one approved style: reads the project (Godot, Unity, Unreal, a browser game), prices the whole list and waits for your yes, cuts real transparent PNGs, names and sizes the files and puts them in place of the placeholders. A 2D hero seen from the side gets a run in 8 frames. No 3D models or rigs |
 
 They chain:
 - **An ad:** `tikiapi-ad-script` → `tikiapi-audience` → your yes → `tikiapi-character` → `tikiapi-ad-video` (frames,
@@ -93,6 +94,7 @@ They chain:
   `tikiapi-director` (with `tikiapi-motion-transfer` when a movement comes from a clip).
 - **A viral reel for another country's feed:** `tikiapi-character` (the card) → `tikiapi-reel-remake`.
 - **A launch:** `tikiapi-launch-video`, with or without generation.
+- **A game:** `tikiapi-game-kit`, then `tikiapi-director` or `tikiapi-launch-video` for a longer trailer.
 
 `tikiapi-look` sets the colour, and `tikiapi-generate` sits underneath every call.
 
@@ -119,4 +121,5 @@ See [CHANGELOG.md](./CHANGELOG.md).
 
 MIT, see [LICENSE](./LICENSE). Two reference files are adapted from the Seedance 2.5 Skill by AtlasCloudAI and stay
 under CC BY 4.0. `tikiapi-launch-video` is adapted from brag-slim in [brag](https://github.com/latent-spaces/brag)
-(MIT, Copyright (c) 2026 Shunit Haviv Hakimi). Both notices are in [NOTICE](./NOTICE).
+(MIT, Copyright (c) 2026 Shunit Haviv Hakimi). Both notices, and whose ideas `tikiapi-game-kit` learned from, are in
+[NOTICE](./NOTICE).

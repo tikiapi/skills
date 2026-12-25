@@ -11,7 +11,7 @@ The MCP server and the REST API run the same code: the same checks, the same pri
 | `wait_for_generations` | | Up to 12 orders, one wait of up to 50 s: the finished ones and the ones still running |
 | `list_generations` | `GET /v1/generations?limit=&before=` | Past orders, newest first |
 | `upload_media` | `POST /v1/uploads` | A local file as a 48-hour link and id: base64, a signed PUT (`mode: "prepare"`), or a public link |
-| `get_account` | `GET /v1/account` | Balance and the top-up link |
+| `get_account` | `GET /v1/account` | Balance, how many orders may run at once (`at_once`: `limit`, `running`, `free` for video, image, audio, text) and the top-up link |
 | `create_character`, `list_characters` | | A saved person, reused by `character_id` in `generate` |
 | `speak`, `transcribe` | `POST /v1/audio/speech`, `POST /v1/audio/transcriptions` | Voice-over from text; speech to text, with an `id` that captions take |
 | `edit_video`, `get_edit` | `POST /v1/edits`, `GET /v1/edits/{id}` | `reframe` a clip, or `assemble` clips, a sound track and burned subtitles (`captions: { "transcription_id" }`) at -14 LUFS; the answer shows a sheet of the cut's frames |

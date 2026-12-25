@@ -101,4 +101,5 @@ Errors and fixes: [troubleshooting](references/troubleshooting.md).
 - `tikiapi-reel-remake`: a proven reel remade with your character in a local place, in one order.
 - `tikiapi-story-bible`: a whole world kept consistent across a series.
 - `tikiapi-ad-video`: a whole ad, script to final cut. `tikiapi-launch-video`: a project or website as a launch video.
+- `tikiapi-game-kit`: a game's art, sound and teaser in one style, in the project's own folders.
 - `tikiapi-look`: a colour look measured and matched.

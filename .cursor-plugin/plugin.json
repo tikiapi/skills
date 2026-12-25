@@ -2,8 +2,8 @@
   "$schema": "https://cursor.com/schemas/cursor-plugin/plugin.json",
   "name": "tikiapi",
   "displayName": "TikiAPI",
-  "version": "0.6.0",
-  "description": "Images, video and sound through TikiAPI: generation with live prices, consistent characters and locations, a Seedance director, motion transfer, viral reels remade for US or any country's traffic, story bibles, launch videos, ad videos from script to cut, ad scripts, audience tests and colour looks.",
+  "version": "0.7.0",
+  "description": "Images, video and sound through TikiAPI: generation with live prices, consistent characters and locations, a Seedance director, motion transfer, viral reels remade for US or any country's traffic, story bibles, launch videos, a game's art and sound in one style, ad videos from script to cut, ad scripts, audience tests and colour looks.",
   "author": {
     "name": "TikiAPI",
     "email": "support@tikiapi.com"
@@ -23,6 +23,8 @@
     "reel-remake",
     "story-bible",
     "launch-video",
+    "game-assets",
+    "game-development",
     "ad-video",
     "consistent-character",
     "voice-over",

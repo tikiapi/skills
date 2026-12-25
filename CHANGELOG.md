@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.0 (2026-12-25)
+
+New skill:
+- `tikiapi-game-kit`: for people who build a game with an agent and can't draw. It reads the project, fixes one style
+  first (a style sheet picture and `STYLE.md`, approved before anything else), prices the whole list and waits for a
+  yes, makes one of each kind and shows it in the running game, then the rest: characters, icons, tiles, backgrounds,
+  parallax, UI, sound effects, songs, voices and a teaser clip.
+- `scripts/kit.py`, its free local half (Python, numpy and Pillow): what the project is missing, a budget that says STOP
+  past the approved sum or for an order that wasn't in the approved list, a flat key colour cut into real transparency,
+  a sheet of icons cut into files, repeating textures, a song cut into a loop where it repeats itself, and checks for
+  painted-on checkerboards, wrong sizes and renamed formats.
+- Tried with real orders on a small beach runner in Godot 4.8: one style sheet, then a hero, an enemy, nine items on one
+  sheet, a sand texture, a jump sound and a theme. Every picture was usable on its first try and one was corrected by
+  an edit that changed only what was asked. Not tried with real orders: voices, layers, a teaser, Unity and Unreal.
+- **A hero that really runs** (`references/run-cycle.md`): `kit.py guide` draws the eight moments of a stride as
+  mannequins with the near and far limbs in two colours, one picture order dresses them as the approved hero, and
+  `kit.py frames` cuts eight files at one scale on one ground line and says at what speed the feet don't slide. With the
+  way to load them in Godot, Unity and the browser. Tried with real orders on the runner's hero: seven of eight
+  figures were right on the first sheet, the eighth was ordered alone; the far limbs got one tone by `kit.py shade`.
+  Only a run seen from the side was tried, on one character.
+- Says plainly what it doesn't make: 3D models, rigs and skeletal files. Ends with a draft of the store's AI
+  disclosure, written after reading the store's own page.
+
 ## 0.6.0 (2026-12-12)
 
 `tikiapi-reel-remake`, after eight paid clips of one hard reel and a look at how others swap characters:

@@ -68,3 +68,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-------------------------------------------------------------------------------
+Ideas, without text or code: tikiapi-game-kit
+-------------------------------------------------------------------------------
+
+The skill is TikiAPI's own text and code. Before writing it we read these openly licensed skills, and thank their
+authors, who do not endorse TikiAPI or this skill:
+
+- awesome-gamedev-agent-skills, by gamedev-skills (Apache License 2.0)
+  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+  The practice of approving one representative asset at the game's real scale before the set, reusing the approved
+  picture for its family, and keeping a manifest of where each file came from.
+- claude-skill-game-assets-enhancer, by adamlyttleapps (MIT License)
+  https://github.com/adamlyttleapps/claude-skill-game-assets-enhancer
+  The practice of keeping the game's art direction in one style file.

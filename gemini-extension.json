@@ -1,6 +1,6 @@
 {
   "name": "tikiapi",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "AI video, images, music and voice from your assistant: Seedance, Nano Banana, GPT Image, Suno and more through the TikiAPI MCP server. Pay per use, the price shown before anything is spent.",
   "mcpServers": {
     "tikiapi": {
